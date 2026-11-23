@@ -20,6 +20,7 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
+import "@styles/transition.css";
 import "katex/dist/katex.css";
 
 interface Props {
@@ -155,7 +156,9 @@ const bannerOffset =
 		<BackgroundEffect></BackgroundEffect>
 		<GlassShine></GlassShine>
 		<ConfigCarrier></ConfigCarrier>
-		<slot />
+		<div id="swup-shell">
+			<slot />
+		</div>
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
 		<div id="page-height-extend" class="hidden h-[300vh]"></div>
@@ -207,6 +210,7 @@ import {
 } from 'overlayscrollbars';
 import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
+import {setupSharedElementTransitions} from "../utils/view-transitions";
 import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_HOME,
@@ -259,11 +263,10 @@ function disableAnimation() {
 }
 */
 
-const bannerEnabled = !!document.getElementById('banner-wrapper')
-
 function setClickOutsideToClose(panel: string, ignores: string[]) {
 	document.addEventListener("click", event => {
 		let panelDom = document.getElementById(panel);
+		if (!panelDom) return;
 		let tDom = event.target;
 		if (!(tDom instanceof Node)) return;		// Ensure the event target is an HTML Node
 		for (let ig of ignores) {
@@ -272,7 +275,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
@@ -378,24 +381,14 @@ function init() {
 init();
 
 const setup = () => {
-	// TODO: temp solution to change the height of the banner
-/*
-	window.swup.hooks.on('animation:out:start', () => {
-		const path = window.location.pathname
-		const body = document.querySelector('body')
-		if (path[path.length - 1] === '/' && !body.classList.contains('is-home')) {
-			body.classList.add('is-home')
-		} else if (path[path.length - 1] !== '/' && body.classList.contains('is-home')) {
-			body.classList.remove('is-home')
-		}
-	})
-*/
+	setupSharedElementTransitions();
+
 	window.swup.hooks.on('link:click', () => {
 		// Remove the delay for the first time page load
 		document.documentElement.style.setProperty('--content-delay', '0ms')
 
 		// prevent elements from overlapping the navbar
-		if (!bannerEnabled) {
+		if (!document.getElementById('banner-wrapper')) {
 			return
 		}
 		let threshold = window.innerHeight * (BANNER_HEIGHT / 100) - 72 - 16
@@ -407,7 +400,10 @@ const setup = () => {
 			navbar.classList.add('navbar-hidden')
 		}
 	})
-	window.swup.hooks.on('content:replace', initCustomScrollbar)
+	window.swup.hooks.on('content:replace', () => {
+		initCustomScrollbar();
+		showBanner();
+	})
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
 		// change banner height immediately when a link is clicked
 		const bodyElement = document.querySelector('body')
@@ -417,10 +413,12 @@ const setup = () => {
 			bodyElement!.classList.remove('lg:is-home');
 		}
 
-		// increase the page height during page transition to prevent the scrolling animation from jumping
-		const heightExtend = document.getElementById('page-height-extend')
-		if (heightExtend) {
-			heightExtend.classList.remove('hidden')
+		// Legacy scroll jump guard is only needed when not using native View Transitions
+		if (!document.documentElement.classList.contains('swup-native')) {
+			const heightExtend = document.getElementById('page-height-extend')
+			if (heightExtend) {
+				heightExtend.classList.remove('hidden')
+			}
 		}
 
 		// Hide the TOC while scrolling back to top
@@ -430,10 +428,11 @@ const setup = () => {
 		}
 	});
 	window.swup.hooks.on('page:view', () => {
-		// hide the temp high element when the transition is done
-		const heightExtend = document.getElementById('page-height-extend')
-		if (heightExtend) {
-			heightExtend.classList.remove('hidden')
+		if (!document.documentElement.classList.contains('swup-native')) {
+			const heightExtend = document.getElementById('page-height-extend')
+			if (heightExtend) {
+				heightExtend.classList.remove('hidden')
+			}
 		}
 	});
 	window.swup.hooks.on('visit:end', (_visit: {to: {url: string}}) => {
@@ -457,11 +456,12 @@ if (window?.swup?.hooks) {
 	document.addEventListener('swup:enable', setup)
 }
 
-let backToTopBtn = document.getElementById('back-to-top-btn');
-let toc = document.getElementById('toc-wrapper');
-let navbar = document.getElementById('navbar-wrapper')
 function scrollFunction() {
 	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
+	let backToTopBtn = document.getElementById('back-to-top-btn');
+	let toc = document.getElementById('toc-wrapper');
+	let navbar = document.getElementById('navbar-wrapper');
+	let hasBanner = !!document.getElementById('banner-wrapper');
 
 	if (backToTopBtn) {
 		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
@@ -471,7 +471,7 @@ function scrollFunction() {
 		}
 	}
 
-	if (bannerEnabled && toc) {
+	if (hasBanner && toc) {
 		if (document.body.scrollTop > bannerHeight || document.documentElement.scrollTop > bannerHeight) {
 			toc.classList.remove('toc-hide')
 		} else {
@@ -479,7 +479,7 @@ function scrollFunction() {
 		}
 	}
 
-	if (!bannerEnabled) return
+	if (!hasBanner) return
 	if (navbar) {
 		const NAVBAR_HEIGHT = 72
 		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16			// The height the main panel overlaps the banner
@@ -511,61 +511,87 @@ window.onresize = () => {
 import PhotoSwipeLightbox from "photoswipe/lightbox"
 import "photoswipe/style.css"
 
-let lightbox: PhotoSwipeLightbox
-let pswp = import("photoswipe")
+const pswpModulePromise = import("photoswipe")
+let lightbox: PhotoSwipeLightbox | null = null
 
-function createPhotoSwipe() {
+function getLightbox(): PhotoSwipeLightbox {
+	if (lightbox) return lightbox
 	lightbox = new PhotoSwipeLightbox({
-		gallery: ".custom-md img, #post-cover img",
-		pswpModule: () => pswp,
+		pswpModule: () => pswpModulePromise,
 		closeSVG: '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg>',
 		zoomSVG: '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M340-540h-40q-17 0-28.5-11.5T260-580q0-17 11.5-28.5T300-620h40v-40q0-17 11.5-28.5T380-700q17 0 28.5 11.5T420-660v40h40q17 0 28.5 11.5T500-580q0 17-11.5 28.5T460-540h-40v40q0 17-11.5 28.5T380-460q-17 0-28.5-11.5T340-500v-40Zm40 220q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>',
 		padding: { top: 20, bottom: 20, left: 20, right: 20 },
 		wheelToZoom: true,
 		arrowPrev: false,
 		arrowNext: false,
-		imageClickAction: 'close',
-		tapAction: 'close',
-		doubleTapAction: 'zoom',
+		imageClickAction: "close",
+		tapAction: "close",
+		doubleTapAction: "zoom",
 	})
-
-	lightbox.addFilter("domItemData", (itemData, element) => {
-		if (element instanceof HTMLImageElement) {
-			itemData.src = element.src
-
-			itemData.w = Number(element.naturalWidth || window.innerWidth)
-			itemData.h = Number(element.naturalHeight || window.innerHeight)
-
-			itemData.msrc = element.src
-		}
-
-		return itemData
-	})
-
 	lightbox.init()
+	return lightbox
 }
 
-const setup = () => {
-	if (!lightbox) {
-		createPhotoSwipe()
-	}
-	window.swup.hooks.on("page:view", () => {
-		createPhotoSwipe()
+function initDelegatedPhotoSwipe() {
+	if (document.documentElement.dataset.pswpDelegated === "1") return
+	document.documentElement.dataset.pswpDelegated = "1"
+
+	document.addEventListener("click", (event) => {
+		if (event.defaultPrevented || event.button !== 0) return
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+		const target = event.target
+		if (!(target instanceof HTMLImageElement)) return
+		if (!target.matches(".custom-md img, #post-cover img")) return
+		if (target.closest("a")) return
+
+		const src = target.currentSrc || target.src
+		if (!src) return
+
+		event.preventDefault()
+
+		const attrW = Number(target.getAttribute("width")) || 0
+		const attrH = Number(target.getAttribute("height")) || 0
+		const w = target.naturalWidth || attrW || target.clientWidth || window.innerWidth
+		const h = target.naturalHeight || attrH || target.clientHeight || window.innerHeight
+
+		const lb = getLightbox()
+		lb.loadAndOpen(
+			0,
+			[
+				{
+					src,
+					msrc: src,
+					w,
+					h,
+					alt: target.alt || "",
+					element: target,
+				},
+			],
+			{ x: event.clientX, y: event.clientY },
+		)
 	})
+}
+
+function bindSwupPhotoSwipeCleanup() {
+	if (document.documentElement.dataset.pswpSwupBound === "1") return
+	if (!window.swup?.hooks) return
+	document.documentElement.dataset.pswpSwupBound = "1"
 
 	window.swup.hooks.on(
 		"content:replace",
 		() => {
-			lightbox?.destroy?.()
+			lightbox?.pswp?.destroy()
 		},
 		{ before: true },
 	)
 }
 
+initDelegatedPhotoSwipe()
 if (window.swup) {
-	setup()
+	bindSwupPhotoSwipeCleanup()
 } else {
-	document.addEventListener("swup:enable", setup)
+	document.addEventListener("swup:enable", bindSwupPhotoSwipeCleanup)
 }
 </script>
 

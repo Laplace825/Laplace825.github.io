@@ -1,12 +1,28 @@
-/* Page transition animations with Swup */
-html.is-changing .transition-swup-fade {
-    @apply transition-all duration-200
-}
-html.is-animating .transition-swup-fade {
-    @apply opacity-0 translate-y-4
+@view-transition {
+    navigation: auto;
 }
 
-/* Fade-in animations for components */
+:root {
+    --vt-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --vt-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Legacy Swup fade transition (used only when native View Transitions are unavailable) */
+html:not(.swup-native).is-changing .transition-swup-fade {
+    @apply transition-all duration-200;
+}
+html:not(.swup-native).is-animating .transition-swup-fade {
+    @apply opacity-0 translate-y-4;
+}
+
+/* Suppress onload-animation hidden state while capturing View Transition snapshots
+   so incoming shared elements are captured at full opacity instead of fading from invisible */
+html.vt-active .onload-animation {
+    opacity: 1 !important;
+    animation: none !important;
+}
+
+/* Fade-in animations for components on initial cold page load */
 @keyframes fade-in-up {
     0% {
         transform: translateY(2rem);
@@ -25,10 +41,10 @@ html.is-animating .transition-swup-fade {
     animation-fill-mode: forwards;
 }
 #navbar {
-    animation-delay: 0ms
+    animation-delay: 0ms;
 }
 #sidebar {
-    animation-delay: 100ms
+    animation-delay: 100ms;
 }
 #swup-container {
     outline: none;
@@ -44,10 +60,326 @@ html.is-animating .transition-swup-fade {
 }
 
 /* Post content */
-#post-container :nth-child(1) { animation-delay: calc(var(--content-delay) + 0ms) }
-#post-container :nth-child(2) { animation-delay: calc(var(--content-delay) + 50ms) }
-#post-container :nth-child(3) { animation-delay: calc(var(--content-delay) + 100ms) }
-#post-container :nth-child(4) { animation-delay: calc(var(--content-delay) + 175ms) }
-#post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms) }
-#post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms) }
+#post-container :nth-child(1) { animation-delay: calc(var(--content-delay) + 0ms); }
+#post-container :nth-child(2) { animation-delay: calc(var(--content-delay) + 50ms); }
+#post-container :nth-child(3) { animation-delay: calc(var(--content-delay) + 100ms); }
+#post-container :nth-child(4) { animation-delay: calc(var(--content-delay) + 175ms); }
+#post-container :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms); }
+#post-container :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms); }
 
+/* ---------------------------------------------------------------------------
+ * Shared-Element View Transitions
+ * ------------------------------------------------------------------------- */
+
+@keyframes vt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes vt-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes vt-welcome-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-18px) scale(0.96);
+    }
+}
+
+@keyframes vt-welcome-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes vt-navbar-in {
+    from {
+        opacity: 0;
+        transform: translateY(-22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vt-navbar-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+}
+
+@keyframes vt-feed-in {
+    from {
+        opacity: 0;
+        transform: translateY(26px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vt-feed-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+}
+
+@keyframes vt-main-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vt-main-out {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes vt-avatar-circle-to-rounded {
+    from { border-radius: 50%; }
+    to { border-radius: 0.75rem; }
+}
+
+@keyframes vt-avatar-rounded-to-circle {
+    from { border-radius: 0.75rem; }
+    to { border-radius: 50%; }
+}
+
+/* Keep the root backdrop calm so #bg-effect (starfield & 3D planet) stays continuous */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 240ms;
+    animation-timing-function: ease-out;
+}
+
+/* --- Welcome <-> Blog Home shared Profile morph --- */
+::view-transition-group(vt-profile-card) {
+    z-index: 30;
+    animation-duration: 540ms;
+    animation-timing-function: var(--vt-ease-spring);
+    border-radius: var(--radius-large, 1rem);
+    overflow: clip;
+}
+
+::view-transition-old(vt-profile-card),
+::view-transition-new(vt-profile-card) {
+    height: 100%;
+    width: 100%;
+    animation-duration: 320ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-group(vt-profile-avatar) {
+    z-index: 45;
+    animation-duration: 540ms;
+    animation-timing-function: var(--vt-ease-spring);
+}
+
+::view-transition-image-pair(vt-profile-avatar) {
+    overflow: clip;
+}
+
+html.vt-welcome-to-blog::view-transition-image-pair(vt-profile-avatar) {
+    animation: 540ms var(--vt-ease-spring) both vt-avatar-circle-to-rounded;
+}
+
+html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
+    animation: 540ms var(--vt-ease-spring) both vt-avatar-rounded-to-circle;
+}
+
+::view-transition-old(vt-profile-avatar),
+::view-transition-new(vt-profile-avatar) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    animation-duration: 360ms;
+}
+
+::view-transition-group(vt-profile-name),
+::view-transition-group(vt-profile-bio),
+::view-transition-group(vt-profile-links) {
+    z-index: 42;
+    animation-duration: 520ms;
+    animation-timing-function: var(--vt-ease-spring);
+}
+
+::view-transition-old(vt-profile-name),
+::view-transition-new(vt-profile-name),
+::view-transition-old(vt-profile-bio),
+::view-transition-new(vt-profile-bio),
+::view-transition-old(vt-profile-links),
+::view-transition-new(vt-profile-links) {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    object-position: center;
+    animation-duration: 280ms;
+}
+
+/* Welcome elements exiting / entering */
+::view-transition-group(vt-welcome-title),
+::view-transition-group(vt-welcome-btn) {
+    z-index: 25;
+}
+
+::view-transition-old(vt-welcome-title) {
+    animation: 220ms var(--vt-ease-out) both vt-welcome-out;
+}
+::view-transition-old(vt-welcome-btn) {
+    animation: 200ms var(--vt-ease-out) both vt-welcome-out;
+}
+::view-transition-new(vt-welcome-title) {
+    animation: 380ms var(--vt-ease-spring) 140ms both vt-welcome-in;
+}
+::view-transition-new(vt-welcome-btn) {
+    animation: 380ms var(--vt-ease-spring) 200ms both vt-welcome-in;
+}
+
+/* Blog chrome entering from / exiting to Welcome */
+::view-transition-group(vt-navbar) {
+    z-index: 20;
+}
+::view-transition-new(vt-navbar) {
+    animation: 420ms var(--vt-ease-spring) 60ms both vt-navbar-in;
+}
+::view-transition-old(vt-navbar) {
+    animation: 220ms var(--vt-ease-out) both vt-navbar-out;
+}
+
+::view-transition-group(vt-sidebar-widgets),
+::view-transition-group(vt-feed) {
+    z-index: 10;
+}
+::view-transition-new(vt-sidebar-widgets) {
+    animation: 460ms var(--vt-ease-spring) 110ms both vt-feed-in;
+}
+::view-transition-old(vt-sidebar-widgets) {
+    animation: 220ms var(--vt-ease-out) both vt-feed-out;
+}
+::view-transition-new(vt-feed) {
+    animation: 480ms var(--vt-ease-spring) 130ms both vt-feed-in;
+}
+::view-transition-old(vt-feed) {
+    animation: 220ms var(--vt-ease-out) both vt-feed-out;
+}
+
+/* --- Post Card <-> Post Detail shared-element morph --- */
+::view-transition-group(vt-post-card) {
+    z-index: 30;
+    animation-duration: 440ms;
+    animation-timing-function: var(--vt-ease-spring);
+    border-radius: var(--radius-large, 1rem);
+    overflow: clip;
+}
+
+html.vt-post-to-card::view-transition-group(vt-post-card) {
+    animation-duration: 400ms;
+}
+
+::view-transition-old(vt-post-card),
+::view-transition-new(vt-post-card) {
+    height: 100%;
+    width: 100%;
+    animation-duration: 280ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-group(vt-post-cover) {
+    z-index: 44;
+    animation-duration: 440ms;
+    animation-timing-function: var(--vt-ease-spring);
+    border-radius: 0.75rem;
+    overflow: clip;
+}
+
+html.vt-post-to-card::view-transition-group(vt-post-cover) {
+    animation-duration: 400ms;
+}
+
+::view-transition-old(vt-post-cover),
+::view-transition-new(vt-post-cover) {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    animation-duration: 260ms;
+}
+
+::view-transition-group(vt-post-title),
+::view-transition-group(vt-post-meta) {
+    z-index: 42;
+    animation-duration: 440ms;
+    animation-timing-function: var(--vt-ease-spring);
+}
+
+html.vt-post-to-card::view-transition-group(vt-post-title),
+html.vt-post-to-card::view-transition-group(vt-post-meta) {
+    animation-duration: 400ms;
+}
+
+::view-transition-old(vt-post-title),
+::view-transition-new(vt-post-title),
+::view-transition-old(vt-post-meta),
+::view-transition-new(vt-post-meta) {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+    object-position: left top;
+    animation-duration: 240ms;
+}
+
+/* --- Default gentle SPA page transition --- */
+::view-transition-group(vt-main) {
+    z-index: 15;
+    animation-duration: 280ms;
+    animation-timing-function: var(--vt-ease-out);
+}
+::view-transition-old(vt-main) {
+    animation: 180ms var(--vt-ease-out) both vt-main-out;
+}
+::view-transition-new(vt-main) {
+    animation: 260ms var(--vt-ease-spring) 40ms both vt-main-in;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+    }
+}

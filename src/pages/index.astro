@@ -10,16 +10,16 @@ import { profileConfig } from "@/config";
 
 <Layout title={i18n(I18nKey.welcomeInfo)}>
   <main class="welcome-container">
-    <h1 class="welcome-title">
+    <h1 class="welcome-title" data-vt="welcome-title">
       <span class="welcome-icon">🚀</span>
       {i18n(I18nKey.welcomeInfo)}
     </h1>
 
-    <div class="profile-section">
-        <ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="profile-avatar"></ImageWrapper>
-        <h2 class="profile-name">{profileConfig.name}</h2>
-        <p class="profile-bio">{profileConfig.bio}</p>
-        <div class="profile-links">
+    <div class="profile-section" data-vt="profile-card">
+        <ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="profile-avatar" data-vt="profile-avatar"></ImageWrapper>
+        <h2 class="profile-name" data-vt="profile-name">{profileConfig.name}</h2>
+        <p class="profile-bio" data-vt="profile-bio">{profileConfig.bio}</p>
+        <div class="profile-links" data-vt="profile-links">
             {profileConfig.links.map(link => (
                 <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.name} class="profile-link">
                     <Icon name={link.icon} />
@@ -28,7 +28,7 @@ import { profileConfig } from "@/config";
         </div>
     </div>
 
-    <a href="/posts/" class="welcome-button">{i18n(I18nKey.goToBlog)}</a>
+    <a href="/posts/" class="welcome-button" data-vt="welcome-btn">{i18n(I18nKey.goToBlog)}</a>
   </main>
 </Layout>
 

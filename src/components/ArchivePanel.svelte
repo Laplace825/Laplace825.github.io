@@ -133,7 +133,7 @@ onMount(async () => {
                      group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
                      text-75 pr-8 whitespace-nowrap overflow-ellipsis overflow-hidden"
                         >
-                            {post.data.title}
+                            <span class="inline-block max-w-full" data-post-title={post.slug.toLowerCase()}>{post.data.title}</span>
                         </div>
 
                         <!-- tag list -->
