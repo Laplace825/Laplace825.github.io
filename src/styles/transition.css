@@ -3,6 +3,7 @@
 }
 
 :root {
+    --vt-profile-duration: 440ms;
     --vt-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     --vt-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -189,7 +190,7 @@ html.vt-active .onload-animation {
 /* --- Welcome <-> Blog Home shared Profile morph --- */
 ::view-transition-group(vt-profile-card) {
     z-index: 30;
-    animation-duration: 540ms;
+    animation-duration: var(--vt-profile-duration);
     animation-timing-function: var(--vt-ease-spring);
     border-radius: var(--radius-large, 1rem);
     overflow: clip;
@@ -205,7 +206,7 @@ html.vt-active .onload-animation {
 
 ::view-transition-group(vt-profile-avatar) {
     z-index: 45;
-    animation-duration: 540ms;
+    animation-duration: var(--vt-profile-duration);
     animation-timing-function: var(--vt-ease-spring);
 }
 
@@ -214,11 +215,11 @@ html.vt-active .onload-animation {
 }
 
 html.vt-welcome-to-blog::view-transition-image-pair(vt-profile-avatar) {
-    animation: 540ms var(--vt-ease-spring) both vt-avatar-circle-to-rounded;
+    animation: var(--vt-profile-duration) var(--vt-ease-spring) both vt-avatar-circle-to-rounded;
 }
 
 html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
-    animation: 540ms var(--vt-ease-spring) both vt-avatar-rounded-to-circle;
+    animation: var(--vt-profile-duration) var(--vt-ease-spring) both vt-avatar-rounded-to-circle;
 }
 
 ::view-transition-old(vt-profile-avatar),
@@ -233,7 +234,7 @@ html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
 ::view-transition-group(vt-profile-bio),
 ::view-transition-group(vt-profile-links) {
     z-index: 42;
-    animation-duration: 520ms;
+    animation-duration: var(--vt-profile-duration);
     animation-timing-function: var(--vt-ease-spring);
 }
 
@@ -263,10 +264,10 @@ html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
     animation: 200ms var(--vt-ease-out) both vt-welcome-out;
 }
 ::view-transition-new(vt-welcome-title) {
-    animation: 380ms var(--vt-ease-spring) 140ms both vt-welcome-in;
+    animation: 320ms var(--vt-ease-spring) 80ms both vt-welcome-in;
 }
 ::view-transition-new(vt-welcome-btn) {
-    animation: 380ms var(--vt-ease-spring) 200ms both vt-welcome-in;
+    animation: 320ms var(--vt-ease-spring) 120ms both vt-welcome-in;
 }
 
 /* Blog chrome entering from / exiting to Welcome */
@@ -274,7 +275,7 @@ html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
     z-index: 20;
 }
 ::view-transition-new(vt-navbar) {
-    animation: 420ms var(--vt-ease-spring) 60ms both vt-navbar-in;
+    animation: 360ms var(--vt-ease-spring) 40ms both vt-navbar-in;
 }
 ::view-transition-old(vt-navbar) {
     animation: 220ms var(--vt-ease-out) both vt-navbar-out;
@@ -285,39 +286,19 @@ html.vt-blog-to-welcome::view-transition-image-pair(vt-profile-avatar) {
     z-index: 10;
 }
 ::view-transition-new(vt-sidebar-widgets) {
-    animation: 460ms var(--vt-ease-spring) 110ms both vt-feed-in;
+    animation: 360ms var(--vt-ease-spring) 60ms both vt-feed-in;
 }
 ::view-transition-old(vt-sidebar-widgets) {
     animation: 220ms var(--vt-ease-out) both vt-feed-out;
 }
 ::view-transition-new(vt-feed) {
-    animation: 480ms var(--vt-ease-spring) 130ms both vt-feed-in;
+    animation: 360ms var(--vt-ease-spring) 80ms both vt-feed-in;
 }
 ::view-transition-old(vt-feed) {
     animation: 220ms var(--vt-ease-out) both vt-feed-out;
 }
 
-/* --- Post Card <-> Post Detail shared-element morph --- */
-::view-transition-group(vt-post-card) {
-    z-index: 30;
-    animation-duration: 440ms;
-    animation-timing-function: var(--vt-ease-spring);
-    border-radius: var(--radius-large, 1rem);
-    overflow: clip;
-}
-
-html.vt-post-to-card::view-transition-group(vt-post-card) {
-    animation-duration: 400ms;
-}
-
-::view-transition-old(vt-post-card),
-::view-transition-new(vt-post-card) {
-    height: 100%;
-    width: 100%;
-    animation-duration: 280ms;
-    animation-timing-function: ease-out;
-}
-
+/* Leave the article in the root crossfade; only its header elements move. */
 ::view-transition-group(vt-post-cover) {
     z-index: 44;
     animation-duration: 440ms;
