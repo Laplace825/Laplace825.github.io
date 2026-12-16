@@ -29,7 +29,7 @@ if (!isEnabled || !Array.isArray(friendLinks) || friendLinks.length === 0) {
 			before:absolute before:left-[-16px] before:top-[5.5px]">
 			{i18n(I18nKey.friendLinks)}
 		</div>
-		<button class="collapse-toggle" aria-label="Toggle friend links">
+		<button class="collapse-toggle" aria-label="Toggle friend links" aria-expanded="false">
 			<span class="arrow-icon">➜</span>
 		</button>
 	</div>
@@ -297,31 +297,25 @@ if (!isEnabled || !Array.isArray(friendLinks) || friendLinks.length === 0) {
 </style>
 
 <script>
-// 友链折叠功能
-document.addEventListener('DOMContentLoaded', function() {
-	const toggleButtons = document.querySelectorAll('.friend-links-widget .collapse-toggle');
-	
-	toggleButtons.forEach(button => {
-		button.addEventListener('click', function() {
-			const widget = button.closest('.friend-links-widget') as HTMLElement;
-			const content = widget?.querySelector('.friend-links-content') as HTMLElement;
-			
-			if (content && widget) {
-				const isCollapsed = content.classList.contains('collapsed');
-				
-				if (isCollapsed) {
-					// Expand
-					content.classList.remove('collapsed');
-					widget.classList.add('expanded');
-				} else {
-					// Collapse
-					content.classList.add('collapsed');
-					widget.classList.remove('expanded');
-				}
-			}
-		});
-	});
-});
+function toggleFriendLinks(event: MouseEvent) {
+	if (!(event.target instanceof Element)) return;
+	const button = event.target.closest(".friend-links-widget .collapse-toggle");
+	if (!button) return;
+
+	const widget = button.closest(".friend-links-widget");
+	const content = widget?.querySelector(".friend-links-content");
+	if (!widget || !content) return;
+
+	const expanded = !content.classList.toggle("collapsed");
+	widget.classList.toggle("expanded", expanded);
+	button.setAttribute("aria-expanded", String(expanded));
+}
+
+// Swup 替换侧栏时可能重新执行脚本，同一文档只委托一次。
+if (!document.documentElement.dataset.friendLinksBound) {
+	document.addEventListener("click", toggleFriendLinks);
+	document.documentElement.dataset.friendLinksBound = "1";
+}
 
 // 头像灯箱功能
 function openAvatarLightbox(avatarElement: HTMLElement) {
