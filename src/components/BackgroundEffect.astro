@@ -66,6 +66,7 @@ const { enable } = backgroundConfig;
 		let dark = false;
 		let frameId = 0;
 		let lastFrame: number | undefined;
+		let transitioning = html.classList.contains("vt-active");
 
 		function refreshPalette() {
 			const value = Number.parseFloat(getComputedStyle(html).getPropertyValue("--hue"));
@@ -86,7 +87,7 @@ const { enable } = backgroundConfig;
 		}
 
 		function schedule() {
-			if (!frameId && !document.hidden && !motion.matches) {
+			if (!frameId && !document.hidden && !motion.matches && !transitioning) {
 				frameId = requestAnimationFrame(frame);
 			}
 		}
@@ -109,12 +110,12 @@ const { enable } = backgroundConfig;
 		}
 
 		function syncMotion() {
-			if (document.hidden || motion.matches) {
+			if (document.hidden || motion.matches || transitioning) {
 				cancelAnimationFrame(frameId);
 				frameId = 0;
 				lastFrame = undefined;
 				if (motion.matches) sky?.resetMotion();
-				else sky?.releasePointer();
+				else if (document.hidden) sky?.releasePointer();
 			} else {
 				schedule();
 			}
@@ -131,7 +132,14 @@ const { enable } = backgroundConfig;
 		}
 		motion.addEventListener("change", syncMotion);
 		document.addEventListener("visibilitychange", syncMotion);
-		new MutationObserver(refreshPalette).observe(html, {
+		new MutationObserver(() => {
+			const active = html.classList.contains("vt-active");
+			if (active !== transitioning) {
+				transitioning = active;
+				syncMotion();
+			}
+			refreshPalette();
+		}).observe(html, {
 			attributes: true,
 			attributeFilter: ["class", "style"],
 		});

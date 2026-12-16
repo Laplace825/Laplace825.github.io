@@ -12,7 +12,7 @@ interface SwupVisitLike {
 	from: { url: string };
 	to: { url: string; hash?: string };
 	containers: string[];
-	animation: { animate: boolean; native?: boolean };
+	animation: { animate: boolean; native?: boolean; wait: boolean };
 	scroll: { reset: boolean; target?: string | false };
 }
 
@@ -129,12 +129,13 @@ export function setupSharedElementTransitions(): void {
 	}
 
 	function applyTags(pairs: Array<[HTMLElement | null, string]>) {
-		const usedNames = new Set<string>();
-		for (const [el, name] of pairs) {
-			if (!isVisibleBox(el) || usedNames.has(name)) continue;
+		// Measure the whole batch before assigning names, which invalidate styles.
+		const visible = pairs.filter(
+			(pair): pair is [HTMLElement, string] => isVisibleBox(pair[0]),
+		);
+		for (const [el, name] of visible) {
 			el.style.viewTransitionName = name;
 			taggedElements.add(el);
-			usedNames.add(name);
 		}
 	}
 
@@ -167,7 +168,6 @@ export function setupSharedElementTransitions(): void {
 
 	function getPostPairs(slug: string, includeCover: boolean): Array<[HTMLElement | null, string]> {
 		const pairs: Array<[HTMLElement | null, string]> = [
-			[queryPostEl("data-post-card", slug), "vt-post-card"],
 			[queryPostEl("data-post-title", slug), "vt-post-title"],
 			[queryPostEl("data-post-meta", slug), "vt-post-meta"],
 		];
@@ -186,12 +186,9 @@ export function setupSharedElementTransitions(): void {
 	});
 
 	swup.hooks.on("visit:start", (visit) => {
-		clearTags();
-
-		const fromPath = normalizePathname(visit.from.url);
-		const toPath = normalizePathname(visit.to.url);
-		const fromIsWelcome = isWelcomePath(fromPath);
-		const toIsWelcome = isWelcomePath(toPath);
+		cleanupAll();
+		const fromIsWelcome = isWelcomePath(visit.from.url);
+		const toIsWelcome = isWelcomePath(visit.to.url);
 
 		// Always swap the full layout shell when crossing between Welcome (/) and Blog pages
 		// while keeping #bg-effect (WebGL planet & starfield) mounted outside #swup-shell.
@@ -199,11 +196,16 @@ export function setupSharedElementTransitions(): void {
 			visit.containers = ["#swup-shell"];
 		}
 
-		if (!supportsVT || prefersReducedMotion()) {
-			setHtmlMode(null);
-			return;
-		}
+		// Don't freeze the old snapshot while Swup is still fetching the page.
+		if (supportsVT && visit.animation.native) visit.animation.wait = true;
+	});
 
+	swup.hooks.on("animation:out:start", (visit) => {
+		if (!supportsVT || !visit.animation.native || prefersReducedMotion()) return;
+		const fromPath = normalizePathname(visit.from.url);
+		const toPath = normalizePathname(visit.to.url);
+		const fromIsWelcome = isWelcomePath(fromPath);
+		const toIsWelcome = isWelcomePath(toPath);
 		const fromSlug = extractPostSlug(fromPath);
 		const toSlug = extractPostSlug(toPath);
 
@@ -285,7 +287,7 @@ export function setupSharedElementTransitions(): void {
 	// Runs AFTER Swup replaces the DOM, STILL INSIDE document.startViewTransition(),
 	// right before the browser captures the NEW snapshot.
 	swup.hooks.on("content:replace", (visit) => {
-		if (!supportsVT || prefersReducedMotion()) return;
+		if (!document.documentElement.classList.contains("vt-active")) return;
 
 		clearTags();
 		stripOnloadAnimations();
