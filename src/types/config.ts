@@ -1,10 +1,13 @@
 import type { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
 
+export type Appearance = "liquid-glass" | "ceramic";
+
 export type SiteConfig = {
 	title: string;
 	subtitle: string;
 
 	lang: string;
+	appearance: Appearance;
 
 	themeColor: {
 		hue: number;
@@ -90,6 +93,7 @@ export type BlogPostData = {
 
 export type ExpressiveCodeConfig = {
 	theme: string;
+	lightTheme: string;
 };
 
 export type BackgroundConfig = {

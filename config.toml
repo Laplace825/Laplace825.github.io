@@ -5,6 +5,7 @@
 title = "Laplace"
 subtitle = "Blog"
 lang = "zh_CN"  # 'en', 'zh_CN'
+appearance = "liquid-glass"  # Default appearance: "liquid-glass" or "ceramic"
 url = "https://127.0.0.1:4321"  # Your site URL for deployment
 
 [site.themeColor]
@@ -88,9 +89,9 @@ particleCount = 130    # Glowing ring particles (0 disables them; maximum 320)
 cursorTrail = false    # Legacy DOM cursor-trail dots. Drawn ON TOP of text (z-index 9999), so it is off by default
 
 [expressiveCode]
-# Note: Some styles (such as background color) are being overridden, see the astro.config.mjs file.
-# Please select a dark theme, as this blog theme currently only supports dark background color
+# Both appearances use these dark and light palettes as the base for hue changes.
 theme = "catppuccin-mocha"
+lightTheme = "catppuccin-latte"
 
 # Friend Links Configuration
 [friendLinks]

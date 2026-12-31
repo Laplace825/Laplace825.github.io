@@ -24,7 +24,9 @@ export const en: Translation = {
 	[Key.postCount]: "post",
 	[Key.postsCount]: "posts",
 
+	[Key.appearance]: "Appearance",
 	[Key.themeColor]: "Theme Color",
+	[Key.resetColor]: "Reset theme color",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",

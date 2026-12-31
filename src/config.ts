@@ -48,8 +48,10 @@ export const siteConfig: SiteConfig = {
 	title: tomlConfig.site?.title || "Fuwari",
 	subtitle: tomlConfig.site?.subtitle || "Demo Site",
 	lang: tomlConfig.site?.lang || "en", // 'en', 'zh_CN', 'zh_TW', 'ja', 'ko', 'es', 'th', 'vi'
+	appearance:
+		tomlConfig.site?.appearance === "ceramic" ? "ceramic" : "liquid-glass",
 	themeColor: {
-		hue: tomlConfig.site?.themeColor?.hue || 250, // Default hue for the theme color, from 0 to 360. e.g. red: 0, teal: 200, cyan: 250, pink: 345
+		hue: tomlConfig.site?.themeColor?.hue ?? 250, // Hue in degrees (0–360)
 		fixed: tomlConfig.site?.themeColor?.fixed ?? false, // Hide the theme color picker for visitors
 	},
 	banner: {
@@ -118,9 +120,8 @@ export const licenseConfig: LicenseConfig = {
 };
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {
-	// Note: Some styles (such as background color) are being overridden, see the astro.config.mjs file.
-	// Please select a dark theme, as this blog theme currently only supports dark background color
 	theme: tomlConfig.expressiveCode?.theme || "github-dark",
+	lightTheme: tomlConfig.expressiveCode?.lightTheme || "github-light",
 };
 
 export const backgroundConfig: BackgroundConfig = {

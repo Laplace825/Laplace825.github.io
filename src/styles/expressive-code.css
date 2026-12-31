@@ -1,3 +1,105 @@
-.expressive-code .frame {
-  @apply !shadow-none;
+/* Keep the syntax palette anchored to Catppuccin blue at 250 degrees.
+   Both appearances share these tokens, independent of their frame styles. */
+:root {
+  --syntax-shift: calc(var(--hue) - 250);
+  --code-ink: oklch(.4 .105 var(--hue));
+  --code-muted: oklch(.465 .014 var(--hue));
+  --code-note: oklch(.53 .145 calc(var(--hue) + 52));
+  --codeblock-selection: color-mix(in oklab, var(--focus-ring) 24%, transparent);
+}
+:root.dark {
+  --code-ink: oklch(.84 .08 var(--hue));
+  --code-muted: oklch(.695 .014 var(--hue));
+  --code-note: oklch(.775 .145 calc(var(--hue) + 52));
+}
+
+/* Expressive Code emits --0 (dark) and --1 (light) on each token. Browsers
+   without relative colors still tint the palette. Limit lightness so text
+   stays readable even where line and word highlights overlap. */
+.custom-md .expressive-code .ec-line span[style^="--"]:not([class]),
+.friend-exchange code > span {
+  html & {
+    color: color-mix(in oklab, var(--1, var(--ec-codeFg)) 82%, var(--code-ink));
+  }
+  html.dark & {
+    color: color-mix(in oklab, var(--0, var(--ec-codeFg)) 82%, var(--code-ink));
+  }
+  @supports (color: oklch(from red min(l, .425) c calc(h + 1))) {
+    html & {
+      color: oklch(from var(--1, var(--ec-codeFg)) min(l, .425) min(c, .14) calc(h + var(--syntax-shift)));
+    }
+    html.dark & {
+      color: oklch(from var(--0, var(--ec-codeFg)) max(l, .74) c calc(h + var(--syntax-shift)));
+    }
+  }
+}
+
+.custom-md .expressive-code .frame {
+  --ec-codeSelBg: var(--codeblock-selection);
+  --ec-focusBrd: var(--focus-ring);
+  --ec-frm-edActTabFg: var(--code-ink);
+  --ec-lineNumbers-fg: var(--code-muted);
+  --ec-lineNumbers-hlFg: var(--code-ink);
+  --ec-tm-markBg: color-mix(in oklab, var(--focus-ring) 10%, transparent);
+  --ec-tm-markBrdCol: var(--focus-ring);
+  --ec-tm-insBg: oklch(.63 .155 160 / .12);
+  --ec-tm-delBg: oklch(.62 .178 25 / .12);
+
+  mark {
+    --tmInlineBgCol: color-mix(in oklab, var(--code-note) 12%, transparent);
+  }
+}
+
+/* Keep the floating language badge and copy control in Liquid Glass. */
+html[data-appearance="liquid-glass"] .custom-md {
+  --inline-code-color: var(--code-ink);
+}
+html[data-appearance="liquid-glass"] .custom-md .expressive-code .frame {
+  --ec-tm-inlMarkerBrdWd: 1px;
+  --ec-tm-inlMarkerBrdRad: .3125rem;
+  box-shadow: 0 2px 10px -3px var(--glass-shadow), inset 0 1px var(--glass-highlight);
+  mark {
+    --tmInlineBrdCol: color-mix(in oklab, var(--code-note) 32%, transparent);
+  }
+  pre[data-language]::before {
+    color: var(--code-ink);
+    background: var(--btn-regular-bg-hover);
+    font-family: var(--ec-uiFontFml);
+  }
+  .copy-btn {
+    top: .5rem;
+    right: .625rem;
+    background: var(--btn-regular-bg-hover);
+    box-shadow: 0 2px 8px var(--glass-shadow);
+  }
+  .copy-btn:is(:hover, :focus-visible, .success) {
+    background: var(--btn-regular-bg-active);
+    opacity: 1;
+  }
+  .copy-btn:focus-visible { outline: 2px solid var(--focus-ring); }
+  .copy-btn .copy-btn-icon { fill: var(--code-ink); }
+  &:focus-within pre[data-language]::before { opacity: 0; }
+  @media (hover: none) {
+    .copy-btn { opacity: 1; }
+    /* On touch devices the controls stay visible, clear of the first line. */
+    &:not(.has-title, .is-terminal) {
+      pre > code { padding-block-start: 3.125rem; }
+      pre[data-language]::before { inset: .75rem auto auto .75rem; }
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .custom-md .expressive-code .frame {
+    --ec-codePadInl: .625rem;
+    .gutter .ln { padding-inline: .8ch; }
+    /* Compress visual indentation on wrapped lines without editing the source. */
+    pre.wrap .ec-line .code {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      padding-inline-start: calc(var(--ecIndent, 0ch) * .65 + var(--ec-codePadInl) - var(--ecGtrBrdWd));
+      text-indent: calc(var(--ecIndent, 0ch) * -.65);
+    }
+    pre.wrap .code span.indent { font-size: .65em; }
+  }
 }

@@ -1,0 +1,138 @@
+/* Each gesture plays once per hover or keyboard focus. The hit area stays put. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-appearance="ceramic"]:not([data-win-blur="1"]) {
+    [data-ceramic-icon] {
+      overflow: visible;
+      :is(.twinkle, .head, .eyes, .message, .reply, .paints circle, .days circle,
+        .lines path, .bookmark, .door, .flap, .pen) {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      :is(.door, .pen) { transform-origin: left bottom; }
+      .flap { transform-origin: center bottom; }
+      .bookmark { transform-origin: center top; }
+      .lines path { transform-origin: left; }
+      .minute { transform-origin: 12px 12px; }
+      :is(.days, .paints, .lines) {
+        :nth-child(2) { --delay: 65ms; }
+        :nth-child(3) { --delay: 130ms; }
+        :nth-child(4) { --delay: 195ms; }
+      }
+      :is(.lid, .flap, .paper, .bookmark, .door) {
+        transition: transform 410ms var(--m-spring-fast), fill 180ms;
+      }
+      .check { transition: stroke-dashoffset 260ms ease-out; }
+    }
+
+    /* Include the text belonging to a date, category or reading statistic. */
+    :is(a, button):is(:hover, :focus-visible),
+    :is(.font-bold, .friend-links-header, [data-post-meta] > div > div,
+      #post-container .post-stats > div):is(:hover, :focus-within) {
+      [data-ceramic-icon] {
+        .satellite { animation: ceramic-orbit 660ms ease-in-out; }
+        .twinkle { animation: ceramic-spark 540ms 90ms ease; }
+        .roof { animation: ceramic-hop 460ms ease; }
+        .door { transform: scaleX(.36); fill: var(--c-planet); }
+        .lid { transform: translateY(-3px); }
+        .head { animation: ceramic-nod 510ms ease; }
+        .message { animation: ceramic-hop 420ms ease; }
+        .reply { animation: ceramic-hop 420ms 145ms ease; }
+        .eyes { animation: ceramic-blink 400ms 180ms; }
+        .paints circle { animation: ceramic-spark 390ms var(--delay, 0ms) ease; }
+        .days circle { animation: ceramic-stamp 390ms var(--delay, 0ms) ease; }
+        .pen { animation: ceramic-write 640ms ease-in-out; }
+        .ink { animation: ceramic-underline 640ms ease-in-out; }
+        .bookmark { transform: scaleY(1.5); fill: var(--c-counter); }
+        .flap { transform: scale(1.12, .61); }
+        .paper { transform: translateY(-6px); }
+        .check { stroke-dashoffset: 0; }
+        .minute { animation: ceramic-tick 720ms steps(8); }
+        .lines path { animation: ceramic-type 380ms var(--delay, 0ms) ease-out backwards; }
+      }
+    }
+
+    [data-vt="profile-links"] a:is(:hover, :focus-visible) svg {
+      animation: ceramic-hop 480ms ease;
+    }
+    [data-vt="profile-links"] a[href*="t.me/"]:is(:hover, :focus-visible) svg,
+    #navbar nav a[target="_blank"]:is(:hover, :focus-visible) svg {
+      animation: ceramic-send 580ms ease-in-out;
+    }
+    :is(#scheme-switch, [data-vt="profile-links"] a[href^="mailto:"]):is(:hover, :focus-visible) svg {
+      animation: ceramic-rise 500ms ease;
+    }
+    :is(#search-bar, #search-switch):is(:hover, :focus-within) > svg {
+      animation: ceramic-search 540ms ease;
+    }
+    .reset-color:enabled:is(:hover, :focus-visible) svg { animation: ceramic-tick 530ms ease reverse; }
+    .post-list [data-post-card]:is(:hover, :focus-within) > .btn-regular svg {
+      animation: ceramic-forward 520ms ease;
+    }
+    .copy-btn.success .success-icon path {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ceramic-stamp 410ms ease;
+    }
+  }
+}
+
+@keyframes ceramic-orbit {
+  12%, 86% { opacity: 1; }
+  50% { transform: translate(9px, 1px); }
+  100% { transform: translate(18px, -1px); opacity: 0; }
+}
+@keyframes ceramic-spark {
+  20% { transform: scale(.45); }
+  54% { transform: scale(1.58); }
+  80% { transform: scale(.92); }
+}
+@keyframes ceramic-hop {
+  35% { transform: translateY(-3.5px); }
+  65% { transform: translateY(.8px); }
+  83% { transform: translateY(-.75px); }
+}
+@keyframes ceramic-nod {
+  25%, 68% { transform: translateY(2px) scale(1.12, .84); }
+  46% { transform: translateY(-1px); }
+}
+@keyframes ceramic-blink {
+  40%, 60% { transform: scaleY(.14); }
+}
+@keyframes ceramic-stamp {
+  12% { transform: translateY(-2px) scale(.3); }
+  50% { transform: scale(1.28); }
+  75% { transform: scale(.92); }
+}
+@keyframes ceramic-write {
+  24% { transform: translate(3px, -2px) scale(.74); }
+  55% { transform: translateX(10px) scale(.66); }
+  80% { transform: translate(6px, -4px) scale(.8); }
+}
+@keyframes ceramic-underline {
+  0%, 20% { stroke-dashoffset: 10; }
+  55%, 75% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -10; }
+}
+@keyframes ceramic-tick {
+  to { transform: rotate(1turn); }
+}
+@keyframes ceramic-type {
+  from { transform: scaleX(0); }
+}
+@keyframes ceramic-send {
+  18% { transform: translate(-2px, 2px); }
+  47% { transform: translate(10px, -10px); opacity: 0; }
+  48% { transform: translate(-9px, 9px); opacity: 0; }
+}
+@keyframes ceramic-rise {
+  38% { transform: translateY(5px) scale(.65); opacity: .15; }
+  74% { transform: translateY(-2px) scale(1.14); }
+}
+@keyframes ceramic-search {
+  32% { transform: translate(-2px, -2px) scale(1.18); }
+  68% { transform: translate(3px, -1px) scale(1.18); }
+}
+@keyframes ceramic-forward {
+  23% { transform: translateX(-3px); }
+  56% { transform: translateX(5px) scaleX(1.14); }
+}

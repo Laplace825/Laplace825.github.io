@@ -5,6 +5,7 @@ export const tomlConfig = {
     "title": "Laplace",
     "subtitle": "Blog",
     "lang": "zh_CN",
+    "appearance": "liquid-glass",
     "url": "https://127.0.0.1:4321",
     "themeColor": {
       "hue": 250,
@@ -72,7 +73,8 @@ export const tomlConfig = {
     "cursorTrail": false
   },
   "expressiveCode": {
-    "theme": "catppuccin-mocha"
+    "theme": "catppuccin-mocha",
+    "lightTheme": "catppuccin-latte"
   },
   "friendLinks": {
     "enable": true,

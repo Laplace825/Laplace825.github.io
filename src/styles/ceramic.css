@@ -1,0 +1,495 @@
+@import "./ceramic-code.css";
+@import "./ceramic-motion.css";
+
+/* Ceramic UI Kit — ceramic-hue.js palettes expressed as CSS so that one
+   --hue update also recolors the page before hydration and on system changes. */
+html:root[data-appearance="ceramic"] {
+  color-scheme: light;
+  --c-shell: oklch(.961 .01 var(--hue));
+  --c-canvas: oklch(.972 .006 var(--hue));
+  --c-well: oklch(.93 .009 var(--hue));
+  --c-surface: oklch(.992 .006 var(--hue));
+  --c-surface-high: oklch(.916 .01 var(--hue));
+  --c-ink-1: oklch(.245 .018 var(--hue));
+  --c-ink-body: oklch(.325 .015 var(--hue));
+  --c-ink-2: oklch(.465 .014 var(--hue));
+  --c-accent: oklch(.5 .115 var(--hue));
+  --c-accent-ink: oklch(.4 .105 var(--hue));
+  --c-accent-on: oklch(.99 .005 var(--hue));
+  --c-selected: oklch(.92 .028 var(--hue));
+  /* A split complement for the pictograms and a contrasting planet.
+     Keep the reading surfaces and hills on the quieter analogous palette. */
+  --c-detail-lightness: .53;
+  --c-counter: oklch(var(--c-detail-lightness) .142 calc(var(--hue) + 145));
+  --c-companion: oklch(var(--c-detail-lightness) .118 calc(var(--hue) - 82));
+  --c-note: oklch(var(--c-detail-lightness) .145 calc(var(--hue) + 52));
+  --c-planet: oklch(.79 .123 calc(var(--hue) + 165));
+  --c-paper: oklch(.99 .005 var(--hue));
+  --c-shadow-island: 0 2px 12px -4px oklch(.24 .032 var(--hue) / .09),
+    0 1px 3px oklch(.24 .032 var(--hue) / .045);
+  --c-shadow-e1: 0 6px 18px -6px oklch(.24 .035 var(--hue) / .12),
+    0 2px 5px -1px oklch(.24 .035 var(--hue) / .06);
+  --c-shadow-e2: 0 16px 38px -12px oklch(.24 .038 var(--hue) / .18),
+    0 3px 10px -2px oklch(.24 .038 var(--hue) / .09);
+  --c-sky: oklch(.88 .042 var(--hue));
+  --c-starlight: oklch(.99 .012 var(--hue));
+  --c-cover-a: oklch(.67 .09 var(--hue));
+  --c-cover-b: oklch(.75 .046 calc(var(--hue) + 34));
+  --c-cover-c: oklch(.78 .038 calc(var(--hue) - 26));
+
+  /* Spring Motion fast settle. */
+  --m-spring-fast: linear(
+    0, .0553, .1888, .3594, .5365, .6995, .8366, .9427,
+    1.0176, 1.0645, 1.0884, 1.0948, 1.0892, 1.0763, 1.0601, 1.0433,
+    1.0279, 1.015, 1.0051, .9981, .9938, .9916, .991, .9916,
+    .9928, .9944, .996, .9974, .9986, .9995, 1
+  );
+
+  /* Let the landscape show through the card fill, never through the text. */
+  --radius-large: 1.375rem;
+  --page-bg: var(--c-shell);
+  --card-bg: var(--c-surface);
+  --card-glass-bg: var(--c-surface);
+  --card-glass-read-bg: color-mix(in oklab, var(--c-surface) 82%, transparent);
+  --float-panel-bg: var(--c-surface);
+  --primary: var(--c-accent);
+  --title-active: var(--c-accent-ink);
+  --btn-content: var(--c-accent-ink);
+  --btn-regular-bg: var(--c-selected);
+  --btn-regular-bg-hover: color-mix(in oklch, var(--c-selected), var(--primary) 10%);
+  --btn-regular-bg-active: color-mix(in oklch, var(--c-selected), var(--primary) 18%);
+  --btn-plain-bg-hover: var(--c-well);
+  --btn-plain-bg-active: var(--c-surface-high);
+  --btn-card-bg-hover: var(--c-canvas);
+  --btn-card-bg-active: var(--c-selected);
+  --license-block-bg: var(--c-canvas);
+  --selection-bg: var(--btn-regular-bg-active);
+  --link-underline: var(--btn-regular-bg-active);
+  --focus-ring: var(--primary);
+  --toc-badge-bg: var(--c-selected);
+  --toc-btn-hover: var(--c-surface);
+  --toc-btn-active: var(--c-well);
+  --color-selection-bar: linear-gradient(90deg,
+    oklch(.68 .115 0), oklch(.68 .115 45), oklch(.68 .115 90),
+    oklch(.68 .115 135), oklch(.68 .115 180), oklch(.68 .115 225),
+    oklch(.68 .115 270), oklch(.68 .115 315), oklch(.68 .115 360));
+}
+
+html.dark[data-appearance="ceramic"] {
+  color-scheme: dark;
+  --c-shell: oklch(.18 .01 var(--hue));
+  --c-canvas: oklch(.214 .011 var(--hue));
+  --c-well: oklch(.194 .01 var(--hue));
+  --c-surface: oklch(.248 .012 var(--hue));
+  --card-glass-read-bg: color-mix(in oklab, var(--c-surface) 86%, transparent);
+  --c-surface-high: oklch(.292 .014 var(--hue));
+  --float-panel-bg: var(--c-surface-high);
+  --c-ink-1: oklch(.935 .01 var(--hue));
+  --c-ink-body: oklch(.835 .012 var(--hue));
+  --c-ink-2: oklch(.695 .014 var(--hue));
+  --c-accent: oklch(.735 .105 var(--hue));
+  --c-accent-ink: oklch(.84 .08 var(--hue));
+  --c-accent-on: oklch(.18 .024 var(--hue));
+  --c-selected: oklch(.315 .04 var(--hue));
+  --c-detail-lightness: .775;
+  --c-shadow-island: 0 2px 12px oklch(.08 .02 var(--hue) / .30),
+    0 1px 2px oklch(.08 .02 var(--hue) / .18);
+  --c-shadow-e1: 0 6px 18px -6px oklch(.08 .02 var(--hue) / .44),
+    0 2px 5px -1px oklch(.08 .02 var(--hue) / .25);
+  --c-shadow-e2: 0 14px 36px -10px oklch(.08 .02 var(--hue) / .56),
+    0 3px 10px -2px oklch(.08 .02 var(--hue) / .3);
+  --c-sky: oklch(.355 .056 var(--hue));
+  --c-starlight: oklch(.87 .06 var(--hue));
+  --c-cover-a: oklch(.46 .085 var(--hue));
+  --c-cover-b: oklch(.58 .044 calc(var(--hue) + 34));
+  --c-cover-c: oklch(.52 .046 calc(var(--hue) - 26));
+}
+
+html[data-appearance="ceramic"] {
+  body {
+    color: var(--c-ink-body);
+    font-family: "Google Sans Flex", "Inter", -apple-system, BlinkMacSystemFont,
+      "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+  }
+
+  #bg-effect { display: none; }
+
+  .card-base, .card-base.card-glass:not(.float-panel), .card-base.card-glass-read {
+    box-shadow: var(--c-shadow-island);
+  }
+
+  .card-base.card-glass, .float-panel, .profile-section {
+    background: var(--c-surface);
+  }
+  .card-base.card-glass-read {
+    background: var(--card-glass-read-bg);
+  }
+  .card-base.card-glass, .card-base.card-glass-read, .float-panel, .profile-section {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: none;
+    border: 0;
+    transition: background-color 150ms, box-shadow 150ms;
+  }
+
+  :is(.card-glass, .card-glass-read, .float-panel)::before { content: none; }
+
+  /* The content column normally clips card shadows on both sides. */
+  #swup-container {
+    min-width: 0;
+    overflow: visible;
+  }
+  #content-wrapper > div:has(> .card-base) {
+    overflow: visible;
+  }
+
+  #navbar {
+    padding-top: .5rem;
+  }
+  #navbar .card-glass {
+    height: 4rem;
+    border-radius: var(--radius-large) !important;
+    box-shadow: var(--c-shadow-e1);
+  }
+  #navbar .btn-plain, #tags .btn-regular, #categories button > div > :last-child {
+    border-radius: 99px;
+  }
+  #navbar [aria-current] {
+    background: var(--c-selected);
+    color: var(--btn-content);
+  }
+  #navbar .float-panel {
+    background-color: var(--float-panel-bg);
+    box-shadow: var(--c-shadow-e2);
+    transition: transform 360ms var(--m-spring-fast), opacity 140ms, background-color 150ms;
+  }
+  #navbar .float-panel-closed {
+    transition: transform 120ms ease-in, opacity 120ms ease-in;
+  }
+  :is(#search-bar, #search-bar-inside) {
+    background: var(--c-well);
+    border-radius: 99px;
+  }
+  :is(#search-bar, #search-bar-inside) :is(input, svg) { color: var(--c-ink-2); }
+  :is(#search-bar, #search-bar-inside):focus-within {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .text-90, [data-vt="profile-name"] { color: var(--c-ink-1); }
+  .text-75, .btn-plain { color: var(--c-ink-body); }
+  .text-50, .text-30, .post-stats, .license-container .text-black\/30 {
+    color: var(--c-ink-2);
+  }
+  .custom-md {
+    color: var(--c-ink-body);
+    --tw-prose-headings: var(--c-ink-1);
+    --tw-prose-bold: var(--c-ink-1);
+    --tw-prose-quotes: var(--c-ink-2);
+  }
+  a:is(.text-90, .text-50, .btn-plain):hover, .btn-plain:is(:hover, .current-theme-btn) {
+    color: var(--primary);
+  }
+
+  /* Profile medallion and its matching welcome page. */
+  [data-vt="profile-avatar"] {
+    display: block;
+    width: 7rem;
+    height: 7rem;
+    margin: -3.5rem auto .875rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--c-selected);
+    box-shadow: 0 0 0 5px var(--card-bg), var(--c-shadow-e1);
+  }
+  [data-vt="profile-name"] {
+    font-size: 1.375rem;
+    margin-bottom: .375rem;
+  }
+  [data-vt="profile-name"] + .h-1 { display: none; }
+  [data-vt="profile-bio"] {
+    color: var(--c-ink-2);
+    font-size: .9375rem;
+    margin-bottom: 1.125rem;
+  }
+  [data-vt="profile-links"] {
+    gap: .75rem;
+    margin-bottom: .5rem;
+  }
+  [data-vt="profile-links"] a {
+    display: grid;
+    place-items: center;
+    width: 2.625rem;
+    height: 2.625rem;
+    font-size: 1.4rem;
+    border-radius: 50%;
+  }
+  .friend-link-item, .friend-card, .card-base .card-base:not([data-published-date]) {
+    background: var(--c-canvas);
+    border: 0;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .friend-exchange .border {
+    border: 0;
+    border-radius: .875rem;
+  }
+  .friend-exchange { --friend-code-bg: var(--c-well); }
+  .friend-exchange .contact-note { background: var(--c-selected); }
+  .friend-exchange .contact-note p { color: var(--btn-content); }
+  :is(.friend-card, .friend-link-item):hover {
+    background: var(--c-selected);
+    box-shadow: var(--c-shadow-island);
+  }
+  .welcome-container {
+    height: auto;
+    min-height: 100svh;
+    padding: 1.5rem;
+  }
+  .welcome-icon { display: none; }
+  .welcome-title {
+    color: var(--c-ink-1);
+    font-size: clamp(1.75rem, 5vw, 2.625rem);
+    margin: 0;
+  }
+  .profile-section {
+    border-radius: 1.75rem;
+    margin: 1.75rem 0;
+    padding: .875rem .875rem 1.25rem;
+    box-shadow: var(--c-shadow-e1);
+  }
+  .profile-avatar {
+    width: 9rem;
+    height: 9rem;
+    margin-top: -4.5rem;
+  }
+  .welcome-button {
+    border: 0;
+    background: var(--primary);
+    color: var(--c-accent-on);
+    padding: .875rem 2rem;
+    box-shadow: var(--c-shadow-e1);
+  }
+  .welcome-button:hover { box-shadow: var(--c-shadow-e2); }
+
+  /* Article list and reading surface. */
+  .post-list {
+    background: transparent;
+    gap: 1.125rem;
+    padding-block: 0;
+  }
+  .post-list [data-post-card] {
+    background-color: color-mix(in oklab, var(--c-surface) 76%, transparent);
+    transition: box-shadow 180ms, background-color 150ms;
+  }
+  .post-list > .border-dashed { display: none; }
+  .post-list [data-post-card]:hover { box-shadow: var(--c-shadow-e1); }
+  .post-list [data-post-meta] + .text-75 {
+    padding-inline-end: 0;
+    text-wrap: pretty;
+  }
+  .post-list [data-post-card] > .btn-regular {
+    top: 1.75rem;
+    right: 1.75rem;
+    bottom: auto;
+    height: 2.75rem;
+    width: 2.75rem;
+    border-radius: 50%;
+    background: var(--c-selected);
+  }
+  .post-list [data-post-card] > .btn-regular svg { font-size: 1.625rem; }
+  .post-list [data-post-card] > .btn-regular:hover { background: var(--btn-regular-bg-hover); }
+  .post-list a:has([data-post-title]) {
+    font-size: clamp(1.5rem, 2vw, 1.75rem);
+    line-height: 1.3;
+  }
+  .post-list a:has([data-post-title])::before, #post-container [data-pagefind-meta="title"]::before {
+    display: none;
+  }
+  .meta-icon {
+    width: auto;
+    height: 1.5rem;
+    background: none;
+    color: var(--primary);
+    margin-right: .375rem;
+  }
+  .meta-icon svg { font-size: 1.125rem; }
+  .post-stats { font-size: .8125rem; }
+  .license-container > a { overflow-wrap: anywhere; }
+  #toc #active-indicator { border: 0; }
+
+  :is(.btn-plain, .btn-regular, .btn-card, .welcome-button, .profile-link) {
+    transition: transform 320ms var(--m-spring-fast), color 150ms,
+      background-color 150ms, box-shadow 180ms;
+  }
+  :is(.btn-plain, .btn-regular, .btn-card, .welcome-button, .profile-link):active {
+    transform: scale(.95);
+    transition-duration: 75ms;
+  }
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+html[data-appearance="ceramic"]::view-transition-image-pair(vt-profile-avatar) {
+  animation: none;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:root[data-appearance="ceramic"] {
+    --card-glass-read-bg: var(--c-surface);
+  }
+  html[data-appearance="ceramic"] .post-list [data-post-card] {
+    background-color: var(--c-surface);
+  }
+}
+
+@media (max-width: 1535px) {
+  html[data-appearance="ceramic"] #back-to-top-btn {
+    box-shadow: var(--c-shadow-e1);
+  }
+}
+
+@media (max-width: 767px) {
+  html[data-appearance="ceramic"] :is(#top-row, #main-grid) { padding-inline: .75rem; }
+  html[data-appearance="ceramic"] #navbar .card-glass { padding-inline: .5rem; }
+  html[data-appearance="ceramic"] #navbar .card-glass > a { padding-inline: .75rem; }
+  html[data-appearance="ceramic"] #display-setting { right: .25rem; }
+  html[data-appearance="ceramic"] .post-list a:has([data-post-title]) {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+  }
+  html[data-appearance="ceramic"] .post-list a:has([data-post-title]) svg {
+    position: static;
+    flex-shrink: 0;
+    font-size: 1.625rem;
+  }
+}
+
+html[data-appearance="ceramic"][data-win-blur="1"] :is(.btn-plain, .btn-regular, .float-panel) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance="ceramic"] .onload-animation {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Complementary accents stay on small surfaces, away from long-form type. */
+[data-ceramic-icon] { display: none; }
+
+html[data-appearance="ceramic"] {
+  [data-ceramic-icon] {
+    display: inline-block;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    vertical-align: middle;
+    color: var(--c-accent);
+    --c-wash: color-mix(in oklab, currentColor 24%, var(--c-surface));
+  }
+  [data-ceramic-icon] + svg { display: none; }
+  :is([data-ceramic-icon="calendar"], [data-ceramic-icon="archive"],
+    [data-ceramic-icon="folder"], [data-ceramic-icon="clock"]) {
+    color: var(--c-counter);
+  }
+  :is([data-ceramic-icon="book"], [data-ceramic-icon="person"], [data-ceramic-icon="pencil"]) {
+    color: var(--c-companion);
+  }
+  :is([data-ceramic-icon="tag"], [data-ceramic-icon="friends"]) { color: var(--c-note); }
+  [data-ceramic-icon="planet"] {
+    width: 2rem;
+    height: 2rem;
+    margin-right: .5rem;
+  }
+  [data-ceramic-icon="palette"] { width: 1.5rem; height: 1.5rem; }
+  #navbar nav .btn-plain { padding-inline: 1rem; }
+  #navbar nav [data-ceramic-icon] { margin-right: .4375rem; }
+  #navbar nav a[target="_blank"] svg { color: var(--c-companion); }
+  #scheme-switch > svg { color: var(--c-counter); }
+  #search-bar > svg, #search-switch > svg { color: var(--c-companion); }
+
+  :is(widget-layout, .friend-links-header) > .font-bold {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-left: 1.25rem;
+    color: var(--c-ink-1);
+  }
+  :is(widget-layout, .friend-links-header) > .font-bold::before { display: none; }
+  .collapse-toggle { color: var(--c-note); }
+  #post-container .post-stats > div > div:first-child {
+    background: none;
+    width: auto;
+  }
+  [data-vt="profile-links"] a, #tags a,
+  #categories button > div > :last-child {
+    --detail: var(--c-accent);
+    color: color-mix(in oklab, var(--detail) 80%, var(--c-ink-1));
+    background-color: color-mix(in oklab, var(--detail) 14%, var(--c-surface));
+  }
+  [data-vt="profile-links"] a:nth-child(3n + 2), #tags a:nth-child(4n + 2),
+  #categories a:nth-child(4n + 2) button > div > :last-child { --detail: var(--c-note); }
+  [data-vt="profile-links"] a:nth-child(3n), #tags a:nth-child(4n + 3),
+  #categories a:nth-child(4n + 3) button > div > :last-child { --detail: var(--c-counter); }
+  #tags a:nth-child(4n), #categories a:nth-child(4n) button > div > :last-child {
+    --detail: var(--c-companion);
+  }
+  [data-vt="profile-links"] a:hover, #tags a:hover {
+    background-color: color-mix(in oklab, var(--detail) 23%, var(--c-surface));
+  }
+
+  /* Small landscape swatches preview the palette before it is applied. */
+  #display-setting .swatch::before {
+    width: 1.55rem;
+    height: 1.55rem;
+    background:
+      radial-gradient(circle at 68% 29%, oklch(.84 .145 calc(var(--tone) + 165)) 0 16%, transparent 18%),
+      radial-gradient(ellipse 95% 55% at 21% 104%, oklch(.65 .13 calc(var(--tone) - 82)) 0 96%, transparent 100%),
+      oklch(.665 .148 var(--tone));
+  }
+  #display-setting .c-pill-seg:first-child svg { color: var(--c-companion); }
+  #display-setting .c-pill-seg:last-child svg { color: var(--c-counter); }
+  #display-setting .c-pill-seg:last-child ellipse { fill: color-mix(in oklch, currentColor 28%, transparent); }
+  .footer { padding-bottom: clamp(1rem, 6vh, 4rem); }
+  .footer .text-50 { color: var(--c-ink-body); }
+}
+
+@media (min-width: 1024px) {
+  html[data-appearance="ceramic"] :is(#main-grid, #top-row) {
+    padding-inline: clamp(1.5rem, 3.4vw, 3rem);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  html[data-appearance="ceramic"] #navbar nav .btn-plain { padding-inline: .75rem; }
+  html[data-appearance="ceramic"] #navbar nav [data-ceramic-icon] { display: none; }
+}
+
+/* Isolate the kit's circular reveal from Swup's shared-element transitions.
+   Capture the new colors immediately instead of capturing a CSS crossfade. */
+html[data-color-reveal="1"],
+html[data-color-reveal="1"] *,
+html[data-color-reveal="1"] *::before,
+html[data-color-reveal="1"] *::after {
+  transition-duration: 0s !important;
+}
+html[data-color-reveal="1"]::view-transition { pointer-events: none; }
+html[data-color-reveal="1"]::view-transition-old(root),
+html[data-color-reveal="1"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+html[data-color-reveal="1"]::view-transition-new(root) {
+  animation: ceramic-reveal 720ms cubic-bezier(.35, .15, .28, 1) both;
+}
+@keyframes ceramic-reveal {
+  from { clip-path: circle(0 at var(--reveal-center)); }
+  to { clip-path: circle(var(--reveal-radius) at var(--reveal-center)); }
+}

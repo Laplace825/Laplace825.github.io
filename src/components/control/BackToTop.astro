@@ -31,6 +31,9 @@ import { Icon } from "astro-icon/components";
     cursor: pointer
     transform: translateX(5rem)
     pointer-events: auto
+    // Keep the translated button inside the viewport without a right gutter.
+    @media (max-width: 1535px)
+        right: 6rem
     i
         font-size: 1.75rem
     &.hide

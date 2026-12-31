@@ -135,6 +135,7 @@
 		document.addEventListener(
 			"pointermove",
 			(event) => {
+				if (document.documentElement.dataset.appearance === "ceramic") return;
 				const node = event.target;
 				if (!(node instanceof Element)) return;
 				const pane = node.closest(".card-glass, .card-glass-read, .float-panel");

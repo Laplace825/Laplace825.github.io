@@ -1,0 +1,94 @@
+---
+type Glyph = "planet" | "palette" | "home" | "archive" | "person" | "friends"
+	| "calendar" | "pencil" | "book" | "folder" | "tag" | "clock" | "note";
+
+interface Props { name: Glyph }
+const { name } = Astro.props;
+---
+<svg aria-hidden="true" data-ceramic-icon={name} viewBox="0 0 24 24" width="24" height="24"
+    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    {name === "planet" && <>
+        <g transform="rotate(-28 12 12)">
+            <circle cx="12" cy="12" r="7.6" fill="currentColor" stroke="none" />
+            <path d="M8 10c.5-1.7 1.9-2.7 3.5-3" stroke="var(--c-paper)" />
+            <path d="M4.7 10C-3 12 1.6 15 12 15s15-3 7.3-5" stroke="var(--c-counter)" stroke-width="2.2" />
+            <circle class="satellite" cx="3" cy="14" r="1.65" fill="var(--c-planet)" stroke="none" opacity="0" />
+        </g>
+        <path class="twinkle" d="M19 0q.3 4.1 4.8 4.6Q19.5 5 19 9.2 18.6 5 14.3 4.6 18.6 4.2 19 0" fill="var(--c-counter)" stroke="none" />
+    </>}
+    {name === "palette" && <>
+        <path d="M12 2.5a9.5 9.5 0 1 0 0 19c4.7 0-.5-5 3.9-5h1.8c2.8 0 4.1-2.5 4.1-5C21.8 6.2 17.4 2.5 12 2.5Z" fill="var(--c-wash)" />
+        <g class="paints" stroke="none">
+            <circle cx="6.8" cy="13.5" r="1.65" fill="var(--c-companion)" />
+            <circle cx="8.7" cy="8.4" r="1.65" fill="currentColor" />
+            <circle cx="14" cy="7" r="1.65" fill="var(--c-counter)" />
+            <circle cx="17.6" cy="11.2" r="1.65" fill="var(--c-note)" />
+        </g>
+    </>}
+    {name === "home" && <>
+        <path d="M5 10v8.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V10" fill="var(--c-wash)" />
+        <path class="roof" d="M2.5 11 11 3.8q1-.8 2 0l8.5 7.2" stroke-width="2.5" />
+        <path class="door" d="M10 19v-4a2 2 0 0 1 4 0v4" fill="var(--c-counter)" stroke="none" />
+    </>}
+    {name === "archive" && <>
+        <rect x="4.5" y="8" width="15" height="12.5" rx="2.5" fill="var(--c-wash)" />
+        <rect class="lid" x="2.5" y="3.5" width="19" height="5" rx="2" fill="currentColor" />
+        <path d="M9.5 13H14.5" stroke-width="2.4" />
+    </>}
+    {name === "person" && <>
+        <circle class="head" cx="11" cy="7" r="4" fill="currentColor" />
+        <path d="M3 19q.8-6 8-6t8 6q0 1.5-2 1.5H5Q3 20.5 3 19Z" fill="var(--c-wash)" />
+        <path class="twinkle" d="M20 4q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z" stroke="none" fill="var(--c-counter)" />
+    </>}
+    {name === "friends" && <>
+        <path class="message" d="M3 4.5h10.5q2 0 2 2V12q0 2-2 2H8l-4 3v-3H3q-2 0-2-2V6.5q0-2 2-2Z" fill="var(--c-wash)" />
+        <g class="reply">
+            <path d="M12 10h9q1.5 0 1.5 1.5v5q0 1.5-1.5 1.5h-1v3l-4-3h-4q-2 0-2-2v-4q0-2 2-2Z" fill="currentColor" />
+            <path class="eyes" d="M14 14h.1m4 0h.1" stroke="var(--c-paper)" stroke-width="2.5" />
+        </g>
+    </>}
+    {name === "calendar" && <>
+        <rect x="3" y="5" width="18" height="16" rx="3" fill="var(--c-wash)" />
+        <path d="M3 10h18M7.5 3v4m9-4v4" />
+        <g class="days" fill="currentColor" stroke="none">
+            <circle cx="8" cy="14" r="1.35" />
+            <circle cx="12" cy="14" r="1.35" />
+            <circle cx="16" cy="14" r="1.35" />
+            <circle cx="8" cy="17.5" r="1.35" />
+        </g>
+    </>}
+    {name === "pencil" && <>
+        <path class="ink" d="M3 21h10" stroke="var(--c-counter)" stroke-linecap="butt" stroke-dasharray="10" stroke-dashoffset="10" />
+        <g class="pen">
+            <path d="m4 15 12-12q1.5-1.5 3 0l2 2q1.5 1.5 0 3L9 20l-6 1Z" fill="var(--c-wash)" />
+            <path d="m14 5 5 5M4 15l5 5" />
+        </g>
+    </>}
+    {name === "book" && <>
+        <path d="M5 18V5q0-2 2-2h12v14H8c-4 0-4 4 0 4h11" fill="var(--c-wash)" />
+        <path class="bookmark" d="M10 2.5v9l2.5-2 2.5 2v-9Z" fill="currentColor" stroke="none" />
+    </>}
+    {name === "folder" && <>
+        <path d="M2.5 16V6q0-2 2-2h5l2.5 3h7q2 0 2 2v8q0 2-2 2H5Z" fill="currentColor" />
+        <rect class="paper" x="5" y="11" width="14" height="8" rx="1.5" fill="var(--c-paper)" />
+        <path class="flap" d="M4 19 2 10h20l-2 9q-.2 1-2 1H6q-1.8 0-2-1Z" fill="var(--c-wash)" />
+    </>}
+    {name === "tag" && <>
+        <path d="M3.5 5.5a2 2 0 0 1 2-2H13l8 8q1.2 1.2 0 2.5l-7 7q-1.2 1.2-2.5 0l-8-8Z" fill="var(--c-wash)" />
+        <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" />
+        <path class="check" d="m10.5 14 2 2 4.5-5" stroke-dasharray="10" stroke-dashoffset="10" />
+    </>}
+    {name === "clock" && <>
+        <circle cx="12" cy="12" r="9" fill="var(--c-wash)" />
+        <path class="minute" d="M12 6.5V12" />
+        <path d="m12 12 4 2.5" />
+    </>}
+    {name === "note" && <>
+        <rect x="4" y="3" width="16" height="18" rx="3" fill="var(--c-wash)" />
+        <g class="lines">
+            <path d="M8 8h8" />
+            <path d="M8 12h8" />
+            <path d="M8 16h4" />
+        </g>
+    </>}
+</svg>

@@ -1,5 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
+import CeramicCover from "@components/CeramicCover.astro";
 import "@styles/welcome.css";
 import ImageWrapper from "@components/misc/ImageWrapper.astro";
 import I18nKey from "@i18n/i18nKey";
@@ -16,6 +17,7 @@ import { profileConfig } from "@/config";
     </h1>
 
     <div class="profile-section" data-vt="profile-card">
+        <CeramicCover />
         <ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="profile-avatar" data-vt="profile-avatar"></ImageWrapper>
         <h2 class="profile-name" data-vt="profile-name">{profileConfig.name}</h2>
         <p class="profile-bio" data-vt="profile-bio">{profileConfig.bio}</p>

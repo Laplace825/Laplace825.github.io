@@ -20,7 +20,11 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
+import "@styles/variables.styl";
+import "@styles/main.css";
 import "@styles/transition.css";
+import "@styles/expressive-code.css";
+import "@styles/ceramic.css";
 import "katex/dist/katex.css";
 
 interface Props {
@@ -41,6 +45,7 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 // defines global css variables
 // why doing this in Layout instead of GlobalStyles: https://github.com/withastro/astro/issues/6728#issuecomment-1502203757
 const configHue = siteConfig.themeColor.hue;
+const fixedHue = siteConfig.themeColor.fixed;
 if (!banner || typeof banner !== "string" || banner.trim() === "") {
 	banner = siteConfig.banner.src;
 }
@@ -77,6 +82,7 @@ const bannerOffset =
 
 <!DOCTYPE html>
 <html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
+	  data-appearance={siteConfig.appearance}
 	  data-overlayscrollbars-initialize
 >
 	<head>
@@ -113,7 +119,7 @@ const bannerOffset =
 		))}
 
 		<!-- Set the theme before the page is rendered to avoid a flash -->
-		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, PAGE_WIDTH, configHue}}>
+		<script is:inline define:vars={{DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE, BANNER_HEIGHT_EXTEND, configHue, fixedHue}}>
 			// Load the theme from local storage
 			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
 			switch (theme) {
@@ -131,9 +137,13 @@ const bannerOffset =
 					}
 			}
 
-			// Load the hue from local storage
-			const hue = localStorage.getItem('hue') || configHue;
-			document.documentElement.style.setProperty('--hue', hue);
+			const root = document.documentElement;
+			const appearance = localStorage.getItem('appearance');
+			if (appearance === 'ceramic' || appearance === 'liquid-glass') {
+				root.dataset.appearance = appearance;
+			}
+			const hue = Number(fixedHue ? configHue : localStorage.getItem('hue') || configHue);
+			root.style.setProperty('--hue', String(hue >= 0 && hue <= 360 ? hue : configHue));
 
 			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
@@ -208,7 +218,7 @@ import {
 	// SizeObserverPlugin,
 	// ClickScrollPlugin
 } from 'overlayscrollbars';
-import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
+import {getStoredTheme, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import {setupSharedElementTransitions} from "../utils/view-transitions";
 import {
@@ -278,7 +288,6 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 		panelDom.classList.add("float-panel-closed");
 	});
 }
-setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
 setClickOutsideToClose("nav-menu-panel", ["nav-menu-panel", "nav-menu-switch"])
 setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-switch"])
 
@@ -286,10 +295,6 @@ setClickOutsideToClose("search-panel", ["search-panel", "search-bar", "search-sw
 function loadTheme() {
 	const theme = getStoredTheme()
 	setTheme(theme)
-}
-
-function loadHue() {
-	setHue(getHue())
 }
 
 function initCustomScrollbar() {
@@ -372,7 +377,13 @@ function showBanner() {
 function init() {
 	// disableAnimation()()		// TODO
 	loadTheme();
-	loadHue();
+	const syncWindowFocus = () => {
+		document.documentElement.dataset.winBlur = document.hidden || !document.hasFocus() ? "1" : "0";
+	};
+	syncWindowFocus();
+	window.addEventListener("blur", syncWindowFocus);
+	window.addEventListener("focus", syncWindowFocus);
+	document.addEventListener("visibilitychange", syncWindowFocus);
 	initCustomScrollbar();
 	showBanner();
 }
@@ -625,6 +636,7 @@ function createTrail(x: number, y: number) {
 }
 
 function handleMouseMove(e: MouseEvent) {
+    if (document.documentElement.dataset.appearance === "ceramic") return;
     mouseX = e.clientX;
     mouseY = e.clientY;
     

@@ -1,5 +1,6 @@
 ---
 import { backgroundConfig } from "../config";
+import CeramicBackground from "./CeramicBackground.astro";
 
 const { enable } = backgroundConfig;
 ---
@@ -11,6 +12,7 @@ const { enable } = backgroundConfig;
 		<canvas id="bg-sky-effects"></canvas>
 	</div>
 )}
+{enable && <CeramicBackground />}
 
 <style>
 	#bg-effect {
@@ -67,6 +69,7 @@ const { enable } = backgroundConfig;
 		let frameId = 0;
 		let lastFrame: number | undefined;
 		let transitioning = html.classList.contains("vt-active");
+		let ceramic = false;
 
 		function refreshPalette() {
 			const value = Number.parseFloat(getComputedStyle(html).getPropertyValue("--hue"));
@@ -81,13 +84,14 @@ const { enable } = backgroundConfig;
 		}
 
 		function resize() {
+			if (ceramic) return;
 			sky?.resize();
 			planet?.resize();
 			if (motion.matches) planet?.render(0);
 		}
 
 		function schedule() {
-			if (!frameId && !document.hidden && !motion.matches && !transitioning) {
+			if (!frameId && !ceramic && !document.hidden && !motion.matches && !transitioning) {
 				frameId = requestAnimationFrame(frame);
 			}
 		}
@@ -102,7 +106,7 @@ const { enable } = backgroundConfig;
 		}
 
 		function onPointerMove(event: PointerEvent) {
-			if (event.pointerType === "mouse" && !motion.matches) sky?.setPointer(event.clientX, event.clientY);
+			if (!ceramic && event.pointerType === "mouse" && !motion.matches) sky?.setPointer(event.clientX, event.clientY);
 		}
 
 		function onPointerOut(event: PointerEvent) {
@@ -110,12 +114,12 @@ const { enable } = backgroundConfig;
 		}
 
 		function syncMotion() {
-			if (document.hidden || motion.matches || transitioning) {
+			if (ceramic || document.hidden || motion.matches || transitioning) {
 				cancelAnimationFrame(frameId);
 				frameId = 0;
 				lastFrame = undefined;
-				if (motion.matches) sky?.resetMotion();
-				else if (document.hidden) sky?.releasePointer();
+				if (ceramic || document.hidden) sky?.releasePointer();
+				else if (motion.matches) sky?.resetMotion();
 			} else {
 				schedule();
 			}
@@ -134,14 +138,18 @@ const { enable } = backgroundConfig;
 		document.addEventListener("visibilitychange", syncMotion);
 		new MutationObserver(() => {
 			const active = html.classList.contains("vt-active");
-			if (active !== transitioning) {
+			const nextCeramic = html.dataset.appearance === "ceramic";
+			if (active !== transitioning || ceramic !== nextCeramic) {
+				const resume = ceramic && !nextCeramic;
+				ceramic = nextCeramic;
 				transitioning = active;
+				if (resume) resize();
 				syncMotion();
 			}
-			refreshPalette();
+			if (!ceramic) refreshPalette();
 		}).observe(html, {
 			attributes: true,
-			attributeFilter: ["class", "style"],
+			attributeFilter: ["class", "style", "data-appearance"],
 		});
 
 		const gl = planetCanvas.getContext("webgl2", {
@@ -152,13 +160,29 @@ const { enable } = backgroundConfig;
 			void import("../utils/dot-planet").then(({ createDotPlanet }) => {
 				planet = createDotPlanet(planetCanvas, gl, backgroundConfig.particleCount);
 				planet.setPalette(hue, dark);
-				planet.resize();
-				planet.render(0);
-				planetCanvas.addEventListener("webglcontextrestored", () => planet?.render(0));
+				if (!ceramic) {
+					planet.resize();
+					planet.render(0);
+				}
+				planetCanvas.addEventListener("webglcontextrestored", () => {
+					if (!ceramic) planet?.render(0);
+				});
 			});
 		}
 	}
 
 	const root = document.getElementById("bg-effect");
-	if (root) initBackground(root);
+	if (root) {
+		// Avoid allocating the WebGL scene until Glass is actually visible.
+		if (document.documentElement.dataset.appearance === "ceramic") {
+			const observer = new MutationObserver(() => {
+				if (document.documentElement.dataset.appearance === "ceramic") return;
+				observer.disconnect();
+				initBackground(root);
+			});
+			observer.observe(document.documentElement, { attributeFilter: ["data-appearance"] });
+		} else {
+			initBackground(root);
+		}
+	}
 </script>

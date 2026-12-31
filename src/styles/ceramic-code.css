@@ -1,0 +1,68 @@
+html.dark[data-appearance="ceramic"] {
+  --codeblock-bg: oklch(.197 .014 var(--hue));
+  --codeblock-topbar-bg: oklch(.28 .025 var(--hue));
+}
+
+html[data-appearance="ceramic"] .custom-md .expressive-code .frame {
+  --ec-brdRad: 1rem;
+  --ec-brdWd: 0px;
+  --ec-frm-trmTtbFg: var(--c-ink-body);
+  --ec-tm-lineMarkerAccentWd: .1875rem;
+  --ec-tm-inlMarkerBrdRad: .3125rem;
+  --ec-tm-inlMarkerBrdWd: 0px;
+  --bar-height: 2.625rem;
+  box-shadow: none;
+
+  .header {
+    display: flex;
+    align-items: center;
+    background: var(--codeblock-topbar-bg);
+    min-height: var(--bar-height);
+    padding-inline-end: 3rem;
+  }
+  pre {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  /* Reuse the plugin's language label in the empty editor title bar. */
+  &:not(.is-terminal, .has-title) {
+    .header::before {
+      content: "";
+      margin-left: 1rem;
+      width: .55rem;
+      height: .55rem;
+      border-radius: 50%;
+      background: var(--c-counter);
+      box-shadow: .9rem 0 var(--c-note), 1.8rem 0 var(--c-companion);
+    }
+    pre[data-language]::before {
+      inset: 0 3rem auto 4.125rem;
+      padding: 0;
+      margin: 0;
+      background: none;
+      color: var(--c-accent-ink);
+      font-family: var(--ec-uiFontFml);
+      font-size: .8125rem;
+      letter-spacing: .07em;
+      line-height: var(--bar-height);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      opacity: 1;
+    }
+  }
+  .copy-btn {
+    top: .3125rem;
+    right: .5rem;
+    opacity: 1;
+    border-radius: 50%;
+    box-shadow: none;
+    color: var(--c-accent-ink);
+    background: transparent;
+    transition: background-color 150ms, transform 260ms var(--m-spring-fast);
+  }
+  .copy-btn:is(:hover, :focus-visible, .success) { background: var(--c-surface); }
+  .copy-btn:focus-visible { outline: 2px solid var(--c-accent); }
+  .copy-btn .copy-icon { fill: currentColor; }
+  .copy-btn .success-icon { fill: var(--c-companion); }
+}

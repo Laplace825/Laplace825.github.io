@@ -1,7 +1,6 @@
 ---
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
-import Layout from "../layouts/Layout.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { tomlConfig } from "../utils/generated-config";
 
@@ -9,8 +8,7 @@ const friendLinksConfig = tomlConfig.friendLinks || {};
 const friendLinks = friendLinksConfig.links || [];
 ---
 
-<Layout title={i18n(I18nKey.friendLinks)}>
-  <MainGridLayout>
+<MainGridLayout title={i18n(I18nKey.friendLinks)}>
     <div class="card-base px-8 py-6">
       <h1 class="text-3xl font-bold mb-8 text-neutral-900 dark:text-neutral-100">
         {i18n(I18nKey.friendLinks)}
@@ -51,7 +49,7 @@ const friendLinks = friendLinksConfig.links || [];
       )}
       
       <!-- Friend Link Exchange Info -->
-      <div class="card-base px-8 py-6 mt-8">
+      <div class="friend-exchange card-base px-8 py-6 mt-8">
         <h2 class="text-2xl font-bold mb-6 text-neutral-900 dark:text-neutral-100">
           {i18n(I18nKey.friendLinkExchange)}
         </h2>
@@ -61,7 +59,7 @@ const friendLinks = friendLinksConfig.links || [];
             {i18n(I18nKey.friendLinkExchangeInfo)}
           </p>
           
-          <div class="bg-neutral-50 dark:bg-neutral-900 rounded-md p-4 font-mono text-sm overflow-x-auto border border-neutral-200 dark:border-neutral-700" style="background: var(--codeblock-bg); border-color: rgba(var(--line-color), 0.3);">
+          <div class="bg-neutral-50 dark:bg-neutral-900 rounded-md p-4 font-mono text-sm overflow-x-auto border border-neutral-200 dark:border-neutral-700" style="background: var(--friend-code-bg, var(--codeblock-bg));">
             <pre class="text-neutral-700 dark:text-neutral-300"><code><span class="toml-section">[[friendLinks.links]]</span>
 <span class="toml-key">name</span> <span class="toml-operator">=</span> <span class="toml-string">"Your Site Name"</span>
 <span class="toml-key">url</span> <span class="toml-operator">=</span> <span class="toml-string">"https://yoursite.com"</span>
@@ -69,7 +67,7 @@ const friendLinks = friendLinksConfig.links || [];
 <span class="toml-key">avatar</span> <span class="toml-operator">=</span> <span class="toml-string">"https://yoursite.com/avatar.png"</span></code></pre>
           </div>
           
-          <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <div class="contact-note bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
             <p class="text-blue-800 dark:text-blue-200 text-sm">
               💡 {i18n(I18nKey.friendLinkContactInfo)}
             </p>
@@ -77,8 +75,7 @@ const friendLinks = friendLinksConfig.links || [];
         </div>
       </div>
     </div>
-  </MainGridLayout>
-</Layout>
+</MainGridLayout>
 
 <style>
 .friend-card {
@@ -209,58 +206,22 @@ code {
   font-family: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 
-/* TOML Syntax Highlighting - GitHub Dark Theme Colors */
+/* Match Expressive Code's dark/light token pairs for this hand-written example. */
 .toml-section {
-  color: #ff7b72; /* Red - Array table headers */
+  --0: #ff7b72;
+  --1: #cf222e;
   font-weight: 600;
 }
-
 .toml-key {
-  color: #7ee787; /* Green - Keys */
-  font-weight: 400;
+  --0: #7ee787;
+  --1: #116329;
 }
-
 .toml-operator {
-  color: #e6edf3; /* White - Operators */
+  --0: #e6edf3;
+  --1: #24292f;
 }
-
 .toml-string {
-  color: #a5d6ff; /* Light blue - String values */
-}
-
-/* Light mode fallback - GitHub Light theme colors */
-@media (prefers-color-scheme: light) {
-  .toml-section {
-    color: #cf222e;
-  }
-  
-  .toml-key {
-    color: #116329;
-  }
-  
-  .toml-operator {
-    color: #24292f;
-  }
-  
-  .toml-string {
-    color: #0969da;
-  }
-}
-
-/* Explicit dark mode class support */
-:global(.dark) .toml-section {
-  color: #ff7b72;
-}
-
-:global(.dark) .toml-key {
-  color: #7ee787;
-}
-
-:global(.dark) .toml-operator {
-  color: #e6edf3;
-}
-
-:global(.dark) .toml-string {
-  color: #a5d6ff;
+  --0: #a5d6ff;
+  --1: #0969da;
 }
 </style>

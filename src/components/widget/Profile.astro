@@ -2,11 +2,13 @@
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "../../config";
 import { url } from "../../utils/url-utils";
+import CeramicCover from "../CeramicCover.astro";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 
 const config = profileConfig;
 ---
 <div class="card-base card-glass p-3" data-vt="profile-card">
+    <CeramicCover />
     <a aria-label="Go to About Page" href={url('/about/')}
        data-vt="profile-avatar"
        class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3

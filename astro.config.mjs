@@ -60,7 +60,12 @@ export default defineConfig({
 			},
 		}),
 		expressiveCode({
-			themes: [expressiveCodeConfig.theme, expressiveCodeConfig.theme],
+			themes: [expressiveCodeConfig.theme, expressiveCodeConfig.lightTheme],
+			// Expressive Code tests this on both the root and individual blocks.
+			// The appearance attribute restricts it to the site's resolved mode.
+			useDarkModeMediaQuery: false,
+			themeCssSelector: (theme) =>
+				theme.type === "light" ? "[data-appearance]:not(.dark)" : false,
 			plugins: [
 				pluginCollapsibleSections(),
 				pluginLineNumbers(),

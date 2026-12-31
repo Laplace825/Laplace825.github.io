@@ -21,7 +21,9 @@ enum I18nKey {
 	postCount = "postCount",
 	postsCount = "postsCount",
 
+	appearance = "appearance",
 	themeColor = "themeColor",
+	resetColor = "resetColor",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",

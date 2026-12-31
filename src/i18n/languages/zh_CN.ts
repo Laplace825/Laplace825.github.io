@@ -24,7 +24,9 @@ export const zh_CN: Translation = {
 	[Key.postCount]: "篇文章",
 	[Key.postsCount]: "篇文章",
 
+	[Key.appearance]: "外观",
 	[Key.themeColor]: "主题色",
+	[Key.resetColor]: "恢复默认主题色",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

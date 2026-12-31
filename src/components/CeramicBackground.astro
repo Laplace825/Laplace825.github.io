@@ -1,0 +1,164 @@
+---
+/* Two periods in one continuous path avoid seams between moving tiles. */
+const waves = [
+	"M0 36" + "c185 -48 305 48 500 0s315 48 500 0".repeat(2),
+	"M0 99" + "c170 44 325 -43 500 0s330 -44 500 0".repeat(2),
+	"M0 170" + "c185 -33 310 35 500 0s315 33 500 0".repeat(2),
+];
+---
+
+<div id="ceramic-background" aria-hidden="true">
+	<div class="wave-bank">
+		{waves.map((curve) => (
+			<svg viewBox="0 0 2000 240" preserveAspectRatio="none">
+				<path d={curve + "V240H0Z"} />
+			</svg>
+		))}
+	</div>
+	<div id="ceramic-specks"></div>
+</div>
+
+<style>
+	#ceramic-background {
+		display: none;
+		position: fixed;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		z-index: -1;
+	}
+	:global(html[data-appearance="ceramic"]) #ceramic-background {
+		display: block;
+	}
+	.wave-bank {
+		position: absolute;
+		inset: auto 0 0;
+		height: clamp(9rem, 30vh, 22rem);
+	}
+	.wave-bank svg {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 200%;
+		height: 100%;
+		fill: color-mix(in oklch, var(--c-shell), var(--c-cover-b) 31%);
+	}
+	.wave-bank svg:nth-child(2) {
+		fill: color-mix(in oklch, var(--c-shell), var(--c-cover-c) 42%);
+	}
+	.wave-bank svg:nth-child(3) {
+		fill: color-mix(in oklch, var(--c-shell), var(--c-cover-a) 48%);
+	}
+	@keyframes ceramic-tide {
+		to { transform: translate3d(-50%, 0, 0); }
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.wave-bank svg {
+			animation: ceramic-tide 36s linear infinite;
+		}
+		.wave-bank svg:nth-child(2) {
+			animation-duration: 27s;
+			animation-direction: reverse;
+		}
+		.wave-bank svg:nth-child(3) { animation-duration: 21s; }
+		:global(html:is([data-win-blur="1"], .vt-active)) .wave-bank svg {
+			animation-play-state: paused;
+		}
+	}
+	#ceramic-specks {
+		position: absolute;
+		inset: 0;
+	}
+	#ceramic-specks :global(i) {
+		position: absolute;
+		background: var(--c-accent);
+		border-radius: 100%;
+		opacity: .17;
+		transition: translate 440ms var(--m-spring-fast), scale 320ms, opacity 320ms;
+	}
+	#ceramic-specks :global(i:nth-child(3n)) { background: var(--c-counter); }
+	#ceramic-specks :global(i:nth-child(3n + 1)) { background: var(--c-companion); }
+	#ceramic-specks :global(i.active) {
+		transition: translate 145ms ease-out, scale 145ms, opacity 130ms;
+	}
+</style>
+
+<script>
+	function initSpecks(surface: HTMLElement) {
+		const html = document.documentElement;
+		const motion = matchMedia("(prefers-reduced-motion: no-preference) and (any-pointer: fine)");
+		const dots: { el: HTMLElement; x: number; y: number; active: boolean }[] = [];
+		let frame = 0;
+		let pointerX = 0;
+		let pointerY = 0;
+
+		// The layer is display:none in Glass, so no nodes are allocated there.
+		new ResizeObserver(([entry]) => {
+			const { width, height } = entry.contentRect;
+			dots.length = 0;
+			surface.replaceChildren();
+			if (!width || !height) return;
+			const spacing = Math.max(73, Math.sqrt(width * height / 400));
+			const fragment = document.createDocumentFragment();
+			for (let row = 0; row < height; row += spacing) {
+				for (let col = 0; col < width; col += spacing) {
+					const x = col + Math.random() * spacing;
+					const y = row + Math.random() * spacing;
+					const size = 2 + Math.random() * 1.6;
+					const el = document.createElement("i");
+					Object.assign(el.style, {
+						left: `${x}px`, top: `${y}px`,
+						width: `${size}px`, height: `${size * 1.55}px`,
+						rotate: `${Math.random() * 70 - 35}deg`,
+					});
+					dots.push({ el, x, y, active: false });
+					fragment.append(el);
+				}
+			}
+			surface.append(fragment);
+		}).observe(surface);
+
+		// CSS handles the return spring. Only mouse input requests frames.
+		function update() {
+			frame = 0;
+			for (const dot of dots) {
+				const dx = pointerX - dot.x;
+				const dy = pointerY - dot.y;
+				const strength = 1 - Math.hypot(dx, dy) / 170;
+				if (strength > 0) {
+					const pull = strength * .72;
+					if (!dot.active) dot.el.classList.add("active");
+					dot.el.style.translate = `${dx * pull}px ${dy * pull}px`;
+					dot.el.style.scale = String(1 + strength);
+					dot.el.style.opacity = String(.17 + strength * .71);
+					dot.active = true;
+				} else if (dot.active) {
+					dot.el.classList.remove("active");
+					dot.el.style.removeProperty("translate");
+					dot.el.style.removeProperty("scale");
+					dot.el.style.removeProperty("opacity");
+					dot.active = false;
+				}
+			}
+		}
+
+		function release() {
+			cancelAnimationFrame(frame);
+			pointerX = Number.POSITIVE_INFINITY;
+			update();
+		}
+		window.addEventListener("pointermove", (event) => {
+			if (!dots.length || !motion.matches || event.pointerType !== "mouse" || html.dataset.winBlur === "1") return;
+			pointerX = event.clientX;
+			pointerY = event.clientY;
+			if (!frame) frame = requestAnimationFrame(update);
+		}, { passive: true });
+		window.addEventListener("pointerout", (event) => {
+			if (!event.relatedTarget) release();
+		});
+		window.addEventListener("blur", release);
+		motion.addEventListener("change", release);
+	}
+
+	const surface = document.getElementById("ceramic-specks");
+	if (surface) initSpecks(surface);
+</script>
