@@ -133,10 +133,20 @@
 
 html[data-appearance="ceramic"] {
     .welcome-controls #display-settings-switch, .welcome-controls #scheme-switch {
-        background: var(--c-surface);
-        box-shadow: var(--c-shadow-island);
+        background: transparent;
         height: 3rem;
         width: 3rem;
+    }
+    .welcome-controls :is(#display-settings-switch, #scheme-switch)::before {
+        background: var(--c-surface);
+        box-shadow: var(--c-shadow-island);
+        transform: none;
+    }
+    .welcome-controls :is(#display-settings-switch, #scheme-switch):is(:hover, .current-theme-btn)::before {
+        background: var(--c-well);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .welcome-controls :is(#display-settings-switch, #scheme-switch):active::before { transform: scale(.93, .87); }
     }
     .welcome-controls .float-panel {
         background: var(--float-panel-bg);
@@ -202,10 +212,9 @@ html[data-appearance="ceramic"] {
     .profile-section .profile-links .profile-link {
         width: 2.9rem;
         height: 2.9rem;
-        background-color: color-mix(in oklab, var(--detail) 8%, var(--c-surface));
-        box-shadow: var(--c-shadow-island);
+        --ceramic-face: color-mix(in oklab, var(--detail) 8%, var(--c-surface));
+        --ceramic-shadow: var(--c-shadow-island);
     }
-    .profile-link:hover { transform: translateY(-3px); }
 
     .welcome-button {
         position: relative;
@@ -217,19 +226,16 @@ html[data-appearance="ceramic"] {
         gap: .85rem;
         padding: .95rem 2rem;
         color: var(--c-accent-on);
-        background: var(--primary);
+        --ceramic-face: var(--primary);
         border: 0;
-        box-shadow: var(--c-shadow-e1), inset 0 1px 0 #fff4;
+        --ceramic-shadow: var(--c-shadow-e1), inset 0 1px 0 #fff4;
         margin-top: 2.35rem;
     }
-    .welcome-button:hover { box-shadow: var(--c-shadow-e2); }
+    .welcome-button:hover { box-shadow: none; --ceramic-shadow: var(--c-shadow-e2); }
     .welcome-arrow { display: inline-block; }
     @media (prefers-reduced-motion: no-preference) {
         .welcome-arrow { transition: transform 380ms var(--m-spring-fast); }
         .welcome-button:is(:hover,:focus-visible) .welcome-arrow { transform: translateX(5px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .profile-link:hover, .welcome-button:hover { transform: none; }
     }
     @media (max-height: 740px) {
         .welcome-title { margin-bottom: 1.1rem; }

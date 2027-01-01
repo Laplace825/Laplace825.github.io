@@ -5,15 +5,13 @@ import CeramicIcon from "./CeramicIcon.astro";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 
-interface Props { welcome?: boolean }
-const { welcome = false } = Astro.props;
 const symbol = (name: string) => ({
 	width: symbols.width,
 	height: symbols.height,
 	...symbols.icons[name],
 });
 ---
-<DisplaySettings client:only="svelte" welcome={welcome}>
+<DisplaySettings client:only="svelte">
     <CeramicIcon name="palette" />
     <Icon name="material-symbols:palette-outline" class="text-[1.25rem]" />
 </DisplaySettings>

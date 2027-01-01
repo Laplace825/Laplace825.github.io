@@ -25,7 +25,7 @@ const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
 	return `M${x} ${718 + y}h${4 + (i * 23) % 47}`;
 }).join("");
 ---
-<div class:list={["ceramic-cover", { panoramic }]} aria-hidden="true">
+<ceramic-cover class:list={["ceramic-cover", { panoramic }]} aria-hidden="true">
     <svg class="sky" viewBox="0 0 1440 880" preserveAspectRatio="none">
         <defs>
             <linearGradient id="boreal-silk" x1="0" x2="1" y1="0" y2=".14">
@@ -48,16 +48,21 @@ const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
             <path id="spark" d="M0-10Q.8-.8 8 0Q.8.8 0 10Q-.8.8-8 0Q-.8-.8 0-10"/>
         </defs>
         <g class="curtain">
-            <g mask="url(#boreal-mask)">
+            <g class="veil" mask="url(#boreal-mask)">
                 <rect x="-60" width="1560" height="550" fill="url(#boreal-silk)" />
                 {panoramic && <rect x="-60" width="1560" height="550" fill="url(#boreal-rays)" opacity=".38"/>}
             </g>
-            <g fill="none" stroke="url(#boreal-silk)">
+            <g class="silk" fill="none" stroke="url(#boreal-silk)">
                 {fringes.slice(0, panoramic ? 14 : 4).map((d, i) => (
                     <path d={d} opacity={.64 * (1 - i / 14) ** 2} stroke-width={i === 0 ? 6 : 1.5} />
                 ))}
+                <path stroke="white" stroke-opacity=".58" stroke-width="1.3" d={fringes[0]} />
             </g>
-            <path fill="none" stroke="white" stroke-opacity=".58" stroke-width="1.3" d={fringes[0]} />
+            <g class="ribbon" fill="none" stroke="url(#boreal-silk)">
+                <path d={fringes[1]} stroke-width="18" opacity=".13" />
+                <path d={fringes[1]} stroke-width="2" opacity=".56" />
+                <path d={fringes[2]} stroke-width="1.5" opacity=".38" />
+            </g>
         </g>
         <g class="stars" fill="white">
             <path d={stars} opacity=".65" />
@@ -150,7 +155,20 @@ const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
         </g>
     </svg>
     {panoramic && <CeramicSeasonDetails />}
-</div>
+</ceramic-cover>
+
+<script>
+    // Swup replaces the welcome scene and can keep the sidebar between visits.
+    if (!customElements.get("ceramic-cover")) {
+        const visible = new IntersectionObserver(entries => {
+            for (const entry of entries) entry.target.toggleAttribute("data-visible", entry.isIntersecting);
+        });
+        customElements.define("ceramic-cover", class extends HTMLElement {
+            connectedCallback() { visible.observe(this); }
+            disconnectedCallback() { visible.unobserve(this); }
+        });
+    }
+</script>
 
 <style>
     .ceramic-cover { display: none; }
@@ -194,7 +212,6 @@ const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
     .panoramic .sky { overflow: visible; }
     :global(html.dark) .panoramic .curtain { mix-blend-mode: screen; }
     .snow { opacity: 0; }
-    :global(html[data-season="summer"]) .curtain { transform-origin: 50% 20%; }
     :global(html[data-season="autumn"]) .planet { top: 38%; }
     :global(html[data-season="spring"]) .planet { rotate: 5deg; transform-origin: 0 0; }
     :global(html[data-season="winter"]) .snow { fill: color-mix(in oklab, var(--sky-mid) 23%, white); }
@@ -220,17 +237,32 @@ const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
         .panoramic .planet { top: 20%; }
     }
     @media (prefers-reduced-motion: no-preference) {
-        .panoramic .curtain { animation: veil 19s ease-in-out infinite alternate; }
+        .ceramic-cover:not([data-visible]) { --ceramic-ambient: paused; }
+        /* Keep the horizon fixed. The artwork extends 60 units beyond both edges. */
+        .veil, .silk, .ribbon {
+            transform-box: view-box;
+            transform-origin: 50% 0;
+            animation:
+                sweep var(--period) var(--offset) ease-in-out infinite alternate,
+                billow calc(var(--period) * .78) calc(var(--offset) - 3s) ease-in-out infinite alternate;
+        }
+        .veil { --period: 17s; --offset: -6s; }
+        .silk { --period: 13s; --offset: -8s; }
+        .ribbon { --period: 11s; --offset: -17s; }
         .panoramic .planet { animation: drift 10s ease-in-out infinite alternate; }
-        .panoramic .ripples { animation: shimmer 7s ease-in-out infinite alternate; }
+        .ripples { animation: shimmer 7s ease-in-out infinite alternate; }
         .panoramic .stars { animation: pulse 6s ease-in-out infinite alternate; }
-        :global(html:is([data-win-blur="1"], .vt-active, [data-color-reveal])) .panoramic :is(.curtain, .ripples, .stars, .planet) {
-            animation-play-state: paused;
+        .ceramic-cover :is(.veil, .silk, .ribbon, .ripples, .stars, .planet) {
+            animation-play-state: var(--ceramic-ambient, paused);
         }
     }
-    @keyframes veil {
-        from { transform: translate(-1.4%, -2%) scaleY(.96); }
-        to { transform: translate(1.4%, 0) scaleY(1.1); }
+    @keyframes sweep {
+        from { translate: -2% 0; }
+        to { translate: 2% 0; }
+    }
+    @keyframes billow {
+        from { scale: 1 .94; }
+        to { scale: 1 1.08; }
     }
     @keyframes drift { to { translate: 0 -4%; } }
     @keyframes shimmer { to { transform: translateX(-12px); opacity: .54; } }

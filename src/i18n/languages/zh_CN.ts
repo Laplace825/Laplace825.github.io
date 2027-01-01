@@ -29,6 +29,7 @@ export const zh_CN: Translation = {
 	[Key.resetColor]: "恢复默认主题色",
 	[Key.season]: "四季极光",
 	[Key.autoSeason]: "跟随季节",
+	[Key.ambientMotion]: "背景动效",
 	[Key.spring]: "春",
 	[Key.summer]: "夏",
 	[Key.autumn]: "秋",

@@ -40,6 +40,8 @@ html:root[data-appearance="ceramic"] {
     1.0279, 1.015, 1.0051, .9981, .9938, .9916, .991, .9916,
     .9928, .9944, .996, .9974, .9986, .9995, 1
   );
+  --m-contact: 75ms cubic-bezier(.31, .94, .34, 1);
+  --m-return: 320ms var(--m-spring-fast);
 
   /* Let the landscape show through the card fill, never through the text. */
   --radius-large: 1.375rem;
@@ -256,10 +258,10 @@ html[data-appearance="ceramic"] {
     height: 2.75rem;
     width: 2.75rem;
     border-radius: 50%;
-    background: var(--c-selected);
+    --ceramic-face: var(--c-selected);
   }
   .post-list [data-post-card] > .btn-regular svg { font-size: 1.625rem; }
-  .post-list [data-post-card] > .btn-regular:hover { background: var(--btn-regular-bg-hover); }
+  .post-list [data-post-card] > .btn-regular:hover { --ceramic-face: var(--btn-regular-bg-hover); }
   .post-list a:has([data-post-title]) {
     font-size: clamp(1.5rem, 2vw, 1.75rem);
     line-height: 1.3;
@@ -282,13 +284,38 @@ html[data-appearance="ceramic"] {
   .license-container > a { overflow-wrap: anywhere; }
   #toc #active-indicator { border: 0; }
 
-  :is(.btn-plain, .btn-regular, .btn-card, .welcome-button, .profile-link) {
-    transition: transform 320ms var(--m-spring-fast), color 150ms,
-      background-color 150ms, box-shadow 180ms;
+  /* The face yields under pressure. The link, label and focus ring stay still. */
+  :is(.btn-regular, .btn-card, .welcome-button, .profile-link) {
+    isolation: isolate;
+    background-color: transparent;
+    transition: color 150ms;
+    &:not(.absolute) { position: relative; }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: inherit;
+      background-color: var(--ceramic-face, var(--btn-regular-bg));
+      box-shadow: var(--ceramic-shadow, none);
+    }
   }
-  :is(.btn-plain, .btn-regular, .btn-card, .welcome-button, .profile-link):active {
-    transform: scale(.95);
-    transition-duration: 75ms;
+  .btn-card {
+    --ceramic-face: var(--card-bg);
+    &:hover { --ceramic-face: var(--btn-card-bg-hover); }
+    &:active { --ceramic-face: var(--btn-card-bg-active); }
+  }
+  .reset-color:enabled:hover { --ceramic-face: var(--btn-regular-bg-hover); }
+  :is(.btn-plain.scale-animation, .btn-regular, .btn-card, .welcome-button, .profile-link) {
+    &:is(:hover, :active) { transform: none; background-color: transparent; }
+    &::before { transition: transform var(--m-return), background-color 150ms, box-shadow 180ms; }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:disabled, .disabled):active::before {
+        transform: scale(.96, .89);
+        transition: transform var(--m-contact);
+      }
+    }
   }
   :is(a, button):focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -391,12 +418,12 @@ html[data-appearance="ceramic"] {
     background: none;
     width: auto;
   }
-  [data-vt="profile-links"] a, #tags a,
-  #categories button > div > :last-child {
+  [data-vt="profile-links"] a, #tags a, #categories button > div > :last-child {
     --detail: var(--c-accent);
     color: color-mix(in oklab, var(--detail) 80%, var(--c-ink-1));
-    background-color: color-mix(in oklab, var(--detail) 14%, var(--c-surface));
+    --ceramic-face: color-mix(in oklab, var(--detail) 14%, var(--c-surface));
   }
+  #categories button > div > :last-child { background-color: var(--ceramic-face); }
   [data-vt="profile-links"] a:nth-child(3n + 2), #tags a:nth-child(4n + 2),
   #categories a:nth-child(4n + 2) button > div > :last-child { --detail: var(--c-note); }
   [data-vt="profile-links"] a:nth-child(3n), #tags a:nth-child(4n + 3),
@@ -405,7 +432,7 @@ html[data-appearance="ceramic"] {
     --detail: var(--c-companion);
   }
   [data-vt="profile-links"] a:hover, #tags a:hover {
-    background-color: color-mix(in oklab, var(--detail) 23%, var(--c-surface));
+    --ceramic-face: color-mix(in oklab, var(--detail) 23%, var(--c-surface));
   }
 
   /* Small landscape swatches preview the palette before it is applied. */
@@ -439,11 +466,15 @@ html[data-appearance="ceramic"] {
    Capture the new colors immediately instead of capturing a CSS crossfade. */
 html[data-color-reveal="1"],
 html[data-color-reveal="1"] *,
-html[data-color-reveal="1"] *::before,
-html[data-color-reveal="1"] *::after {
+html[data-color-reveal="1"] :not(.season-picker, .swatch)::before,
+html[data-color-reveal="1"] :not(.season-tools span)::after {
   transition-duration: 0s !important;
 }
 html[data-color-reveal="1"]::view-transition { pointer-events: none; }
+/* Keep the live indicator above the expanding circle, including on reversals. */
+html[data-color-reveal="1"] .season-picker { view-transition-name: ceramic-seasons; }
+html[data-color-reveal="1"]::view-transition-old(ceramic-seasons) { display: none; }
+html[data-color-reveal="1"]::view-transition-new(ceramic-seasons) { animation: none; }
 html[data-color-reveal="1"]::view-transition-old(root),
 html[data-color-reveal="1"]::view-transition-new(root) {
   animation: none;

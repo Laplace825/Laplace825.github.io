@@ -68,19 +68,22 @@ const waves = [
 	@keyframes ceramic-tide {
 		to { transform: translate3d(-50%, 0, 0); }
 	}
+	@keyframes ceramic-swell {
+		from { scale: 1 .96; }
+		to { scale: 1 1.04; }
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		.wave-bank svg {
-			animation: ceramic-tide 36s linear infinite;
+			transform-origin: bottom;
+			animation: ceramic-tide 36s linear infinite,
+				ceramic-swell 15s -3s ease-in-out infinite alternate;
+			animation-play-state: var(--ceramic-ambient, paused);
 		}
 		.wave-bank svg:nth-child(2) {
-			animation-duration: 27s;
-			animation-direction: reverse;
+			animation-duration: 27s, 12s;
+			animation-direction: reverse, alternate-reverse;
 		}
-		.wave-bank svg:nth-child(3) { animation-duration: 21s; }
-		:global(body:has(#post-container)) .wave-bank svg,
-		:global(html:is([data-win-blur="1"], .vt-active, [data-color-reveal])) .wave-bank svg {
-			animation-play-state: paused;
-		}
+		.wave-bank svg:nth-child(3) { animation-duration: 21s, 9s; }
 	}
 	#ceramic-specks {
 		position: absolute;
@@ -165,7 +168,7 @@ const waves = [
 			update();
 		}
 		window.addEventListener("pointermove", (event) => {
-			if (!dots.length || !motion.matches || event.pointerType !== "mouse" || html.dataset.winBlur === "1") return;
+			if (!dots.length || !motion.matches || event.pointerType !== "mouse" || html.dataset.winBlur === "1" || html.hasAttribute("data-ambient-paused")) return;
 			pointerX = event.clientX;
 			pointerY = event.clientY;
 			if (!frame) frame = requestAnimationFrame(update);
@@ -175,6 +178,7 @@ const waves = [
 		});
 		window.addEventListener("blur", release);
 		motion.addEventListener("change", release);
+		new MutationObserver(release).observe(html, { attributeFilter: ["data-ambient-paused"] });
 	}
 
 	const surface = document.getElementById("ceramic-specks");

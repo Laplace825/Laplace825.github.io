@@ -17,10 +17,12 @@ import { onDestroy, type Snippet } from "svelte";
 import { siteConfig } from "@/config";
 import type { Appearance } from "@/types/config";
 
-const { children, welcome = false }: { children: Snippet; welcome?: boolean } = $props();
+const { children }: { children: Snippet } = $props();
 let defaultHue = $state(getDefaultHue());
 let season = $state(getSeason());
+let forward = $state(true);
 let automatic = $state(document.documentElement.dataset.seasonMode === "auto");
+let ambient = $state(!document.documentElement.hasAttribute("data-ambient-paused"));
 const presets = [28, 65, 116, 173, 207, 245];
 
 let open = $state(false);
@@ -28,6 +30,7 @@ let appearance = $state(getAppearance());
 let hue = $state(getHue());
 const index = $derived(hueToIndex(hue));
 let settings: HTMLDivElement;
+let panel: HTMLDivElement;
 let trigger: HTMLButtonElement;
 let reveal: ViewTransition | undefined;
 
@@ -63,13 +66,41 @@ function selectHue(value: number, origin?: HTMLElement) {
 }
 
 function selectSeason(value: Season | "auto", origin: HTMLElement) {
-	changePalette(origin, () => {
+	const target = value === "auto" ? document.documentElement.dataset.calendarSeason : value;
+	const changesColor = target !== season || (value === "auto" && hue !== defaultHue);
+	// Pinning the current season changes the switch without repainting the sky.
+	changePalette(changesColor ? origin : undefined, () => {
 		setSeason(value);
-		season = getSeason();
+		const next = getSeason();
+		forward = seasons.indexOf(next) > seasons.indexOf(season);
+		season = next;
 		automatic = value === "auto";
 		defaultHue = getDefaultHue();
 		hue = getHue();
 	});
+}
+
+function stepSeason(event: KeyboardEvent & { currentTarget: HTMLButtonElement }, index: number) {
+	if (event.altKey || event.ctrlKey || event.metaKey) return;
+	const count = seasons.length;
+	const positions: Record<string, number> = {
+		ArrowLeft: (index + count - 1) % count,
+		ArrowRight: (index + 1) % count,
+		Home: 0,
+		End: count - 1,
+	};
+	const next = positions[event.key];
+	if (next === undefined) return;
+	event.preventDefault();
+	const button = event.currentTarget.parentElement?.querySelectorAll("button")[next];
+	button?.focus({ preventScroll: true });
+	button?.click();
+}
+
+function toggleAmbient() {
+	ambient = !ambient;
+	document.documentElement.toggleAttribute("data-ambient-paused", !ambient);
+	localStorage.setItem("ceramic-ambient", ambient ? "on" : "off");
 }
 
 function changePalette(origin: HTMLElement | undefined, apply: () => void) {
@@ -109,10 +140,29 @@ function changePalette(origin: HTMLElement | undefined, apply: () => void) {
 		return;
 	}
 	reveal = transition;
+	// Chrome hit-tests a captured page as <html>. Release the snapshot before
+	// the next press so buttons and the range input keep their native handling.
+	function interrupt(event: PointerEvent) {
+		if (transition !== reveal || event.target !== root) return;
+		if (event.type === "pointerover") {
+			if (event.pointerType === "touch") transition.skipTransition();
+			return;
+		}
+		const inside = (box: DOMRect) => event.clientX >= box.left && event.clientX <= box.right &&
+			event.clientY >= box.top && event.clientY <= box.bottom;
+		if (inside(rect)) return;
+		if (inside(trigger.getBoundingClientRect()) || (open && inside(panel.getBoundingClientRect()))) {
+			transition.skipTransition();
+		}
+	}
+	window.addEventListener("pointerover", interrupt);
+	window.addEventListener("pointermove", interrupt);
 	transition.ready.catch(() => {});
 	transition.finished
 		.catch(() => {})
 		.finally(() => {
+			window.removeEventListener("pointerover", interrupt);
+			window.removeEventListener("pointermove", interrupt);
 			if (transition === reveal) clearReveal();
 		});
 }
@@ -132,9 +182,11 @@ function handleKey(event: KeyboardEvent) {
 <svelte:window onclick={closeOutside} onfocusin={closeOutside} onkeydown={handleKey} />
 
 {#snippet seasonOptions()}
-	<div class="season-picker" class:welcome-picker={welcome} role="group" aria-label={i18n(I18nKey.season)}>
-		{#each seasons as item}
+	<div class="season-picker" class:forward
+		style:--slot={seasons.indexOf(season)} role="group" aria-label={i18n(I18nKey.season)}>
+		{#each seasons as item, i}
 			<button type="button" data-choice={item} title={i18n(I18nKey[item])} aria-pressed={season === item}
+				onkeydown={event => stepSeason(event, i)}
 				onclick={event => selectSeason(item, event.currentTarget)}>
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					{#if item === "spring"}
@@ -157,10 +209,6 @@ function handleKey(event: KeyboardEvent) {
 	</div>
 {/snippet}
 
-{#if welcome && appearance === "ceramic"}
-	{@render seasonOptions()}
-{/if}
-
 <div bind:this={settings}>
 	<button
 		bind:this={trigger}
@@ -176,6 +224,7 @@ function handleKey(event: KeyboardEvent) {
 		{@render children()}
 	</button>
 	<div
+		bind:this={panel}
 		id="display-setting"
 		class="float-panel absolute right-4 text-90"
 		class:float-panel-closed={!open}
@@ -202,17 +251,20 @@ function handleKey(event: KeyboardEvent) {
 		</div>
 
 		{#if appearance === "ceramic"}
-			<div class="color-heading">
-				<span class="setting-label">{i18n(I18nKey.season)}</span>
+			<div class="color-heading setting-label">{i18n(I18nKey.season)}</div>
+			{@render seasonOptions()}
+			<div class="season-tools">
 				<button type="button" class="follow-season" role="switch" aria-checked={automatic}
 					onclick={event => selectSeason(automatic ? season : "auto", event.currentTarget)}>
 					{i18n(I18nKey.autoSeason)}
 					<span aria-hidden="true"></span>
 				</button>
+				<button type="button" class="ambient-switch" role="switch" aria-checked={ambient}
+					onclick={toggleAmbient}>
+					{i18n(I18nKey.ambientMotion)}
+					<span aria-hidden="true"></span>
+				</button>
 			</div>
-			{#if !welcome}
-				{@render seasonOptions()}
-			{/if}
 		{/if}
 
 		{#if !siteConfig.themeColor.fixed}
@@ -246,6 +298,9 @@ function handleKey(event: KeyboardEvent) {
 
 <style>
 	.season-picker {
+		--step: calc((100% - .375rem) / 4);
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		margin-top: .65rem;
@@ -253,6 +308,19 @@ function handleKey(event: KeyboardEvent) {
 		border-radius: 2rem;
 		padding: .25rem;
 		gap: .125rem;
+	}
+	/* One moving surface under four stationary targets, including at mobile widths. */
+	.season-picker::before {
+		content: "";
+		position: absolute;
+		inset-block: .25rem;
+		left: calc(.25rem + var(--slot) * var(--step));
+		right: calc(.25rem + (3 - var(--slot)) * var(--step));
+		z-index: -1;
+		pointer-events: none;
+		border-radius: inherit;
+		background: var(--c-surface);
+		box-shadow: var(--c-shadow-island);
 	}
 	.season-picker button {
 		display: flex;
@@ -272,12 +340,7 @@ function handleKey(event: KeyboardEvent) {
 	.season-picker [data-choice="summer"] { --petal: #169d88; }
 	.season-picker [data-choice="autumn"] { --petal: #da7029; }
 	.season-picker [data-choice="winter"] { --petal: #438ddb; }
-	.season-picker button:is(:hover, :focus-visible) { color: var(--c-ink-1); }
-	.season-picker button[aria-pressed="true"] {
-		background: var(--c-surface);
-		color: var(--c-ink-1);
-		box-shadow: var(--c-shadow-island);
-	}
+	.season-picker button:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--c-ink-1); }
 	.season-picker button svg {
 		width: 1.25rem;
 		height: 1.25rem;
@@ -291,47 +354,59 @@ function handleKey(event: KeyboardEvent) {
 	:global(html.dark) .season-picker button svg {
 		color: color-mix(in oklab, var(--petal), white 33%);
 	}
-	.welcome-picker {
-		position: absolute;
-		left: 0;
-		top: 0;
-		margin: 0;
-		background: color-mix(in oklab, var(--c-surface) 78%, transparent);
-		box-shadow: var(--c-shadow-e1);
+	.season-tools {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: .25rem .75rem;
+		margin-top: .8rem;
 	}
-	.welcome-picker button {
-		min-width: 4.35rem;
-		min-height: 2.5rem;
-	}
-	.welcome-picker button[aria-pressed="true"] {
-		background: color-mix(in oklab, var(--c-surface), var(--petal) 17%);
-	}
-	.follow-season {
+	.season-tools button {
 		display: flex;
 		align-items: center;
 		font-size: .8125rem;
 		color: var(--c-ink-2);
 		gap: .4rem;
-		padding-block: .25rem;
+		min-height: 2.25rem;
 	}
-	.follow-season span {
+	.season-tools span {
 		width: 2rem;
 		border-radius: 2rem;
 		background: var(--c-ink-2);
 		padding: 3px;
 		display: flex;
 	}
-	.follow-season span::after {
+	.season-tools span::after {
 		content: "";
 		width: .75rem;
 		height: .75rem;
 		border-radius: 50%;
 		background: var(--c-surface);
+		--travel: 0px;
+		--stretch: 11%;
+		transform: translateX(var(--travel));
 	}
-	.follow-season[aria-checked="true"] span { background: var(--primary); }
-	.follow-season[aria-checked="true"] span::after { transform: translateX(calc(1.25rem - 6px)); }
+	.season-tools [aria-checked="true"] span { background: var(--primary); }
+	.season-tools [aria-checked="true"] span::after {
+		--travel: calc(1.25rem - 6px);
+		--stretch: -11%;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.season-tools .ambient-switch { display: none; }
+	}
 	@media (prefers-reduced-motion: no-preference) {
-		.follow-season span::after { transition: transform 300ms var(--m-spring-fast); }
+		/* The leading edge gets a head start. A reversal retargets the current shape. */
+		.season-picker::before {
+			--glide: linear(0, .046, .166, .33, .498, .645, .764, .855, .921, .966, .994, 1.009, 1.014, 1.013, 1.009, 1.005, 1.002, 1);
+			transition: left 300ms var(--glide), right 370ms var(--glide);
+		}
+		.season-picker.forward::before { transition-duration: 370ms, 300ms; }
+		.season-tools span::after { transition: transform var(--m-return); }
+		.season-tools button:active span::after {
+			transform: translateX(calc(var(--travel) + var(--stretch))) scale(1.22, .94);
+			transition: transform var(--m-contact);
+		}
 		.season-picker svg { overflow: visible; }
 		.season-picker button:is(:hover,:focus-visible) {
 			&[data-choice="spring"] svg path,
@@ -354,19 +429,8 @@ function handleKey(event: KeyboardEvent) {
 			44% { transform: translate(-2px,-6px); opacity: 0; }
 		}
 	}
-	@media (max-width: 560px) {
-		.welcome-picker button { min-width: 3.25rem; padding-inline: .4rem; }
-	}
-	@media (max-width: 355px) {
-		.welcome-picker button { min-width: 2.5rem; }
-		.welcome-picker svg { display: none; }
-	}
 	:global(html[lang^="en"]) .season-picker button { padding-inline: .25rem; font-size: .78rem; }
-	:global(html[lang^="en"]) .season-picker:not(.welcome-picker) svg { display: none; }
-	@media (max-width: 560px) {
-		:global(html[lang^="en"]) .welcome-picker span { position: absolute; clip-path: inset(50%); }
-		:global(html[lang^="en"]) .welcome-picker svg { display: block; }
-	}
+	:global(html[lang^="en"]) .season-picker svg { display: none; }
 
 	#display-setting {
 		width: min(21rem, 100vw - 2rem);
@@ -424,7 +488,28 @@ function handleKey(event: KeyboardEvent) {
 	.c-pill-seg:hover {
 		color: var(--btn-content);
 	}
-	.c-pill-seg:active, .swatch:active {
+	:global(html[data-appearance="ceramic"]) .c-pill-seg {
+		position: relative;
+		isolation: isolate;
+		flex-grow: 1;
+		background: transparent;
+		box-shadow: none;
+		transition: color 150ms;
+	}
+	:global(html[data-appearance="ceramic"]) .c-pill-seg::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		pointer-events: none;
+		transition: transform var(--m-return);
+	}
+	:global(html[data-appearance="ceramic"]) .c-pill-seg:is([aria-pressed="true"], :active)::before {
+		background: var(--c-surface);
+		box-shadow: var(--c-shadow-island);
+	}
+	:global(html[data-appearance="liquid-glass"]) :is(.c-pill-seg, .swatch):active {
 		transform: scale(.94);
 		transition-duration: 75ms;
 	}
@@ -498,6 +583,29 @@ function handleKey(event: KeyboardEvent) {
 	.swatch[aria-pressed="true"]::before {
 		outline: 2px solid var(--focus-ring);
 		outline-offset: 2px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html[data-appearance="ceramic"]) {
+			.c-pill-seg:active::before {
+				transform: scale(.97, .92);
+				transition: transform var(--m-contact);
+			}
+			.c-hue-slider:active::-webkit-slider-thumb { transition: transform var(--m-contact); }
+			.c-hue-slider:active::-moz-range-thumb { transition: transform var(--m-contact); }
+			.swatch::before { transition: transform var(--m-return); }
+			.swatch:active::before {
+				transform: scale(.92, .84);
+				transition: transform var(--m-contact);
+			}
+			.swatch:has(+ .swatch:active)::before {
+				transform: translateX(-2px) scaleX(.93);
+				transition: transform var(--m-contact);
+			}
+			.swatch:active + .swatch::before {
+				transform: translateX(2px) scaleX(.93);
+				transition: transform var(--m-contact);
+			}
+		}
 	}
 	.reset-color:disabled {
 		cursor: default;

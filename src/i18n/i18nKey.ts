@@ -26,6 +26,7 @@ enum I18nKey {
 	resetColor = "resetColor",
 	season = "season",
 	autoSeason = "autoSeason",
+	ambientMotion = "ambientMotion",
 	spring = "spring",
 	summer = "summer",
 	autumn = "autumn",

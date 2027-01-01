@@ -106,8 +106,8 @@ const flakes = [[9, 37], [25, 19], [34, 45], [87, 49], [93, 17], [17, 55], [75, 
         .flake { animation: flutter 16s var(--lag) ease-in-out infinite alternate; }
         .falling { animation: petals 12s ease-in-out infinite; }
         .sail { animation: sail 23s ease-in-out infinite alternate; }
-        :global(html:is([data-win-blur="1"], .vt-active, [data-color-reveal])) .almanac :is(.sail,.flake,.falling) {
-            animation-play-state: paused;
+        .almanac :is(.sail,.flake,.falling) {
+            animation-play-state: var(--ceramic-ambient, paused);
         }
     }
     @keyframes flutter { to { translate: 9px 26px; rotate: 40deg; opacity: .24; } }

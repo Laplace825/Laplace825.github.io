@@ -151,6 +151,7 @@ const bannerOffset =
 			root.dataset.season = season;
 			root.dataset.seasonMode = calendarOrder.includes(saved) ? 'manual' : 'auto';
 			const ceramic = root.dataset.appearance === 'ceramic';
+			root.toggleAttribute('data-ambient-paused', localStorage.getItem('ceramic-ambient') === 'off');
 			const fallback = ceramic && !fixedHue ? seasonHues[season] : configHue;
 			// Migrate a previous Ceramic reader's custom hue once. Glass keeps its own key.
 			if (appearance === 'ceramic' && !saved && !fixedHue && localStorage.getItem('hue') !== null) {

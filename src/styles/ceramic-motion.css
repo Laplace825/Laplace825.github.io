@@ -1,3 +1,12 @@
+/* A single pause state for the cover, seasonal details and footer waves.
+   Pausing preserves the phase across palette snapshots and background tabs. */
+html[data-appearance="ceramic"][data-win-blur="0"]:not([data-ambient-paused], .vt-active, [data-color-reveal]) {
+  --ceramic-ambient: running;
+}
+html[data-appearance="ceramic"] body:has(#post-container) {
+  --ceramic-ambient: paused;
+}
+
 /* Each gesture plays once per hover or keyboard focus. The hit area stays put. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-appearance="ceramic"]:not([data-win-blur="1"]) {
