@@ -1,0 +1,67 @@
+/* Color relationships belong to the season. All angles travel with --hue.
+   The sky, the folds of light and the mountains use different pigments. */
+html[data-appearance="ceramic"] {
+  &[data-season="spring"] {
+    --sky-h: calc(var(--hue) - 11);
+    --ridge-h: calc(var(--hue) + 8);
+    --aura-1: oklch(.84 .115 calc(var(--hue) + 60));
+    --aura-2: oklch(.84 .105 calc(var(--hue) - 114));
+    --aura-3: oklch(.73 .137 calc(var(--hue) + 17));
+    --sun-h: calc(var(--hue) + 93);
+    --halo-y: 53%;
+  }
+  &[data-season="summer"] {
+    --sky-h: calc(var(--hue) + 47);
+    --ridge-h: calc(var(--hue) + 10);
+    --aura-1: oklch(.85 .124 calc(var(--hue) - 19));
+    --aura-2: oklch(.81 .11 calc(var(--hue) + 63));
+    --aura-3: oklch(.87 .125 calc(var(--hue) - 77));
+    --sun-h: calc(var(--hue) - 94);
+    --halo-y: 35%;
+  }
+  &[data-season="autumn"] {
+    --sky-h: calc(var(--hue) - 11);
+    --ridge-h: calc(var(--hue) - 38);
+    --aura-1: oklch(.83 .132 calc(var(--hue) + 36));
+    --aura-2: oklch(.76 .121 calc(var(--hue) - 97));
+    --aura-3: oklch(.76 .16 calc(var(--hue) - 16));
+    --sun-h: calc(var(--hue) + 18);
+    --halo-y: 65%;
+  }
+  &[data-season="winter"] {
+    --sky-h: calc(var(--hue) + 12);
+    --ridge-h: calc(var(--hue) + 4);
+    --aura-1: oklch(.86 .133 calc(var(--hue) - 77));
+    --aura-2: oklch(.73 .151 calc(var(--hue) + 47));
+    --aura-3: oklch(.82 .124 calc(var(--hue) - 26));
+    --sun-h: calc(var(--hue) + 168);
+    --halo-y: 48%;
+  }
+
+  --sky-zenith: oklch(.765 .1 var(--sky-h));
+  --sky-mid: oklch(.915 .051 var(--sky-h));
+  --sky-horizon: oklch(.961 .043 var(--sun-h));
+  --ridge: oklch(.56 .096 var(--ridge-h));
+  --shore: oklch(.396 .093 var(--ridge-h));
+  --light: oklch(.96 .046 var(--sun-h));
+  --planet-lit: oklch(.86 .135 var(--sun-h));
+  --planet-shade: oklch(.657 .134 calc(var(--sun-h) - 26));
+  --aurora-strength: .78;
+  --season-wash: 21%;
+  --hero-ink: oklch(.246 .058 var(--ridge-h));
+  --hero-soft: oklch(.364 .06 var(--ridge-h));
+
+  &.dark {
+    --sky-zenith: oklch(.185 .069 var(--sky-h));
+    --sky-mid: oklch(.312 .094 var(--sky-h));
+    --sky-horizon: oklch(.585 .111 var(--sky-h));
+    --ridge: oklch(.296 .084 var(--ridge-h));
+    --shore: oklch(.159 .051 var(--ridge-h));
+    --planet-lit: oklch(.89 .108 var(--sun-h));
+    --planet-shade: oklch(.514 .149 calc(var(--sun-h) - 32));
+    --aurora-strength: .87;
+    --season-wash: 14%;
+    --hero-ink: oklch(.992 .008 var(--sky-h));
+    --hero-soft: oklch(.937 .026 var(--sky-h));
+  }
+}

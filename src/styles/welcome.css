@@ -109,3 +109,140 @@
     transform: scale(1.2);
     color: var(--primary);
 }
+
+/* A shared entrance to the appearance controls, including on a fresh visit. */
+.welcome-controls {
+    position: absolute;
+    inset: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3.5rem) auto;
+    display: flex;
+    justify-content: flex-end;
+    z-index: 5;
+    text-align: left;
+}
+.welcome-controls #display-setting {
+    top: 3.75rem;
+    right: 0;
+}
+.welcome-controls #display-settings-switch, .welcome-controls #scheme-switch {
+    background-color: var(--card-glass-bg);
+    color: var(--btn-content);
+    border-radius: 50%;
+    margin-left: .5rem;
+}
+.welcome-arrow { display: none; }
+
+html[data-appearance="ceramic"] {
+    .welcome-controls #display-settings-switch, .welcome-controls #scheme-switch {
+        background: var(--c-surface);
+        box-shadow: var(--c-shadow-island);
+        height: 3rem;
+        width: 3rem;
+    }
+    .welcome-controls .float-panel {
+        background: var(--float-panel-bg);
+        box-shadow: var(--c-shadow-e2);
+    }
+
+    .welcome-container {
+        min-height: 100svh;
+        height: auto;
+        padding: 6rem 1rem 5rem;
+        color: var(--hero-ink);
+    }
+    .welcome-icon { display: none; }
+    .welcome-title {
+        position: relative;
+        font-size: 1rem;
+        font-weight: 550;
+        gap: .85em;
+        color: var(--hero-soft);
+        letter-spacing: .16em;
+        margin: 0 0 1.55rem;
+    }
+    .welcome-title::before, .welcome-title::after {
+        content: "";
+        width: .55rem;
+        height: .7rem;
+        background: var(--primary);
+        clip-path: polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%);
+    }
+    .profile-section {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    .profile-avatar {
+        border: 0;
+        width: clamp(8.5rem, 18svh, 11rem);
+        height: auto;
+        aspect-ratio: 1;
+        margin: 0 auto 1.25rem;
+        background: color-mix(in oklab, white 75%, var(--sky-mid));
+        box-shadow: 0 0 0 5px color-mix(in oklab, var(--c-surface) 78%,var(--light)), var(--c-shadow-e2);
+    }
+    .profile-name {
+        color: var(--hero-ink);
+        font-size: clamp(2.7rem, 6svh, 3.65rem);
+        letter-spacing: -.018em;
+        font-weight: 650;
+        line-height: 1.12;
+        margin: 0 auto .9rem;
+    }
+    .profile-bio {
+        color: var(--hero-soft);
+        font-size: 1.03rem;
+        margin-bottom: 1.45rem;
+        opacity: 1;
+    }
+    .profile-links { gap: 1rem; margin: 0 auto; }
+    .profile-section .profile-links .profile-link {
+        width: 2.9rem;
+        height: 2.9rem;
+        background-color: color-mix(in oklab, var(--detail) 8%, var(--c-surface));
+        box-shadow: var(--c-shadow-island);
+    }
+    .profile-link:hover { transform: translateY(-3px); }
+
+    .welcome-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.0625rem;
+        font-weight: 650;
+        gap: .85rem;
+        padding: .95rem 2rem;
+        color: var(--c-accent-on);
+        background: var(--primary);
+        border: 0;
+        box-shadow: var(--c-shadow-e1), inset 0 1px 0 #fff4;
+        margin-top: 2.35rem;
+    }
+    .welcome-button:hover { box-shadow: var(--c-shadow-e2); }
+    .welcome-arrow { display: inline-block; }
+    @media (prefers-reduced-motion: no-preference) {
+        .welcome-arrow { transition: transform 380ms var(--m-spring-fast); }
+        .welcome-button:is(:hover,:focus-visible) .welcome-arrow { transform: translateX(5px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .profile-link:hover, .welcome-button:hover { transform: none; }
+    }
+    @media (max-height: 740px) {
+        .welcome-title { margin-bottom: 1.1rem; }
+        .profile-avatar { width: 7.75rem; margin-bottom: 1rem; }
+        .welcome-button { margin-top: 1.65rem; }
+    }
+    @media (max-width: 560px) {
+        .welcome-controls #display-settings-switch, .welcome-controls #scheme-switch {
+            width: 2.8rem;
+            height: 2.8rem;
+        }
+        .welcome-title { font-size: .9125rem; }
+        .profile-avatar { width: min(34vw, 10rem); }
+        .welcome-button { min-height: 3.5rem; }
+    }
+}

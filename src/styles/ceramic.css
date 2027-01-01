@@ -1,5 +1,6 @@
 @import "./ceramic-code.css";
 @import "./ceramic-motion.css";
+@import "./ceramic-seasons.css";
 
 /* Ceramic UI Kit — ceramic-hue.js palettes expressed as CSS so that one
    --hue update also recolors the page before hydration and on system changes. */
@@ -18,7 +19,7 @@ html:root[data-appearance="ceramic"] {
   --c-accent-on: oklch(.99 .005 var(--hue));
   --c-selected: oklch(.92 .028 var(--hue));
   /* A split complement for the pictograms and a contrasting planet.
-     Keep the reading surfaces and hills on the quieter analogous palette. */
+     Keep reading surfaces on the quieter tonal palette. */
   --c-detail-lightness: .53;
   --c-counter: oklch(var(--c-detail-lightness) .142 calc(var(--hue) + 145));
   --c-companion: oklch(var(--c-detail-lightness) .118 calc(var(--hue) - 82));
@@ -31,11 +32,6 @@ html:root[data-appearance="ceramic"] {
     0 2px 5px -1px oklch(.24 .035 var(--hue) / .06);
   --c-shadow-e2: 0 16px 38px -12px oklch(.24 .038 var(--hue) / .18),
     0 3px 10px -2px oklch(.24 .038 var(--hue) / .09);
-  --c-sky: oklch(.88 .042 var(--hue));
-  --c-starlight: oklch(.99 .012 var(--hue));
-  --c-cover-a: oklch(.67 .09 var(--hue));
-  --c-cover-b: oklch(.75 .046 calc(var(--hue) + 34));
-  --c-cover-c: oklch(.78 .038 calc(var(--hue) - 26));
 
   /* Spring Motion fast settle. */
   --m-spring-fast: linear(
@@ -98,11 +94,6 @@ html.dark[data-appearance="ceramic"] {
     0 2px 5px -1px oklch(.08 .02 var(--hue) / .25);
   --c-shadow-e2: 0 14px 36px -10px oklch(.08 .02 var(--hue) / .56),
     0 3px 10px -2px oklch(.08 .02 var(--hue) / .3);
-  --c-sky: oklch(.355 .056 var(--hue));
-  --c-starlight: oklch(.87 .06 var(--hue));
-  --c-cover-a: oklch(.46 .085 var(--hue));
-  --c-cover-b: oklch(.58 .044 calc(var(--hue) + 34));
-  --c-cover-c: oklch(.52 .046 calc(var(--hue) - 26));
 }
 
 html[data-appearance="ceramic"] {
@@ -118,13 +109,13 @@ html[data-appearance="ceramic"] {
     box-shadow: var(--c-shadow-island);
   }
 
-  .card-base.card-glass, .float-panel, .profile-section {
+  .card-base.card-glass, .float-panel {
     background: var(--c-surface);
   }
   .card-base.card-glass-read {
     background: var(--card-glass-read-bg);
   }
-  .card-base.card-glass, .card-base.card-glass-read, .float-panel, .profile-section {
+  .card-base.card-glass, .card-base.card-glass-read, .float-panel {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     outline: none;
@@ -176,7 +167,7 @@ html[data-appearance="ceramic"] {
     outline-offset: 2px;
   }
 
-  .text-90, [data-vt="profile-name"] { color: var(--c-ink-1); }
+  .text-90, .card-base [data-vt="profile-name"] { color: var(--c-ink-1); }
   .text-75, .btn-plain { color: var(--c-ink-body); }
   .text-50, .text-30, .post-stats, .license-container .text-black\/30 {
     color: var(--c-ink-2);
@@ -191,8 +182,8 @@ html[data-appearance="ceramic"] {
     color: var(--primary);
   }
 
-  /* Profile medallion and its matching welcome page. */
-  [data-vt="profile-avatar"] {
+  /* Only the sidebar avatar overlaps its landscape. */
+  .card-base [data-vt="profile-avatar"] {
     display: block;
     width: 7rem;
     height: 7rem;
@@ -202,17 +193,17 @@ html[data-appearance="ceramic"] {
     background: var(--c-selected);
     box-shadow: 0 0 0 5px var(--card-bg), var(--c-shadow-e1);
   }
-  [data-vt="profile-name"] {
+  .card-base [data-vt="profile-name"] {
     font-size: 1.375rem;
     margin-bottom: .375rem;
   }
-  [data-vt="profile-name"] + .h-1 { display: none; }
-  [data-vt="profile-bio"] {
+  .card-base [data-vt="profile-name"] + .h-1 { display: none; }
+  .card-base [data-vt="profile-bio"] {
     color: var(--c-ink-2);
     font-size: .9375rem;
     margin-bottom: 1.125rem;
   }
-  [data-vt="profile-links"] {
+  .card-base [data-vt="profile-links"] {
     gap: .75rem;
     margin-bottom: .5rem;
   }
@@ -241,37 +232,6 @@ html[data-appearance="ceramic"] {
     background: var(--c-selected);
     box-shadow: var(--c-shadow-island);
   }
-  .welcome-container {
-    height: auto;
-    min-height: 100svh;
-    padding: 1.5rem;
-  }
-  .welcome-icon { display: none; }
-  .welcome-title {
-    color: var(--c-ink-1);
-    font-size: clamp(1.75rem, 5vw, 2.625rem);
-    margin: 0;
-  }
-  .profile-section {
-    border-radius: 1.75rem;
-    margin: 1.75rem 0;
-    padding: .875rem .875rem 1.25rem;
-    box-shadow: var(--c-shadow-e1);
-  }
-  .profile-avatar {
-    width: 9rem;
-    height: 9rem;
-    margin-top: -4.5rem;
-  }
-  .welcome-button {
-    border: 0;
-    background: var(--primary);
-    color: var(--c-accent-on);
-    padding: .875rem 2rem;
-    box-shadow: var(--c-shadow-e1);
-  }
-  .welcome-button:hover { box-shadow: var(--c-shadow-e2); }
-
   /* Article list and reading surface. */
   .post-list {
     background: transparent;
@@ -285,6 +245,7 @@ html[data-appearance="ceramic"] {
   .post-list > .border-dashed { display: none; }
   .post-list [data-post-card]:hover { box-shadow: var(--c-shadow-e1); }
   .post-list [data-post-meta] + .text-75 {
+    line-height: 1.72;
     padding-inline-end: 0;
     text-wrap: pretty;
   }
@@ -314,7 +275,10 @@ html[data-appearance="ceramic"] {
     margin-right: .375rem;
   }
   .meta-icon svg { font-size: 1.125rem; }
-  .post-stats { font-size: .8125rem; }
+  .post-stats { font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .post-list [data-post-title] { text-wrap: pretty; }
+  .post-list [data-post-meta] { font-size: .9375rem; }
+  #post-container .custom-md :is(p, li) { line-height: 1.85; }
   .license-container > a { overflow-wrap: anywhere; }
   #toc #active-indicator { border: 0; }
 

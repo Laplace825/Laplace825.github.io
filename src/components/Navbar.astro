@@ -6,19 +6,14 @@ import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset } from "../types/config";
 import { url } from "../utils/url-utils";
 import CeramicIcon from "./CeramicIcon.astro";
-import LightDarkSwitch from "./LightDarkSwitch.svelte";
+import AppearanceControls from "./AppearanceControls.astro";
 import Search from "./Search.svelte";
-import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
 
-// Supply only the navigation controls' SVGs to Svelte, even when offline.
-const symbol = (name: string) => ({
-	width: symbols.width,
-	height: symbols.height,
-	...symbols.icons[name],
-});
+// Supply the search glyph to Svelte even when offline.
+const searchIcon = { width: symbols.width, height: symbols.height, ...symbols.icons.search };
 
 const glyphs = {
 	[LinkPreset.Home]: "home",
@@ -58,16 +53,8 @@ const links = navBarConfig.links.map((item) =>
             })}
         </nav>
         <div class="flex">
-            <Search client:only="svelte" searchIcon={symbol("search")} />
-            <DisplaySettings client:only="svelte">
-                <CeramicIcon name="palette" />
-                <Icon name="material-symbols:palette-outline" class="text-[1.25rem]" />
-            </DisplaySettings>
-            <LightDarkSwitch client:only="svelte" icons={{
-                light: symbol("wb-sunny-outline-rounded"),
-                dark: symbol("dark-mode-outline-rounded"),
-                auto: symbol("radio-button-partial-outline"),
-            }} />
+            <Search client:only="svelte" searchIcon={searchIcon} />
+            <AppearanceControls />
             <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>

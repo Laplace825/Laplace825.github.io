@@ -24,6 +24,12 @@ enum I18nKey {
 	appearance = "appearance",
 	themeColor = "themeColor",
 	resetColor = "resetColor",
+	season = "season",
+	autoSeason = "autoSeason",
+	spring = "spring",
+	summer = "summer",
+	autumn = "autumn",
+	winter = "winter",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",

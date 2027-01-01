@@ -1,0 +1,120 @@
+---
+// The same branch carries flowers in spring and maple leaves in autumn.
+const tips = [
+    [20, 118, 1.35], [42, 127, 1], [57, 107, .95], [84, 105, 1.15],
+    [93, 86, .72], [72, 144, .86], [89, 153, 1.18], [107, 148, .75],
+    [125, 133, 1], [144, 143, .7], [107, 71, .8], [120, 61, .66],
+    [146, 90, .91], [167, 79, 1], [188, 67, .68], [209, 64, .75],
+    [157, 56, .84], [165, 36, .6], [205, 90, .81], [227, 92, .76],
+    [236, 79, .86], [259, 83, .68], [273, 71, .45], [15, 69, .92],
+    [42, 73, .74], [60, 50, .81], [79, 48, .62],
+];
+const flakes = [[9, 37], [25, 19], [34, 45], [87, 49], [93, 17], [17, 55], [75, 48]];
+---
+<div class="almanac">
+    <svg class="branch" viewBox="0 0 300 224">
+        <defs>
+            <path id="petal" d="M0 0C-12-5-11-21-3-19L0-16 3-19C11-21 12-5 0 0" />
+            <g id="flower">
+                {[0,72,144,216,288].map(a => <use href="#petal" transform={`rotate(${a})`} />)}
+                <circle r="3.5" fill="var(--planet-lit)" />
+            </g>
+            <g id="maple">
+                <path d="M1 11L-17 13 -13 8 -23 1 -16 1 -19-12 -5-3 -6-12 -3-10 0-24 5-9 8-11 6-3 20-12 17 1 23 0 13 8 17 12Z" />
+                <path d="M1 21 0-15M1 9 15-5M1 9 -15-4" fill="none" stroke="var(--light)" opacity=".7" stroke-width="1.2" stroke-linecap="round" />
+            </g>
+        </defs>
+        <g fill="var(--twig)">
+            <path d="M-15 119C35 114 76 86 121 92Q157 96 207 62Q180 91 133 97Q56 102-15 144Z"/>
+            <path d="M5 122 30 95Q40 57 78 49Q51 63 43 79L32 117ZM45 110Q82 165 148 138Q107 142 81 129L59 103ZM107 93Q90 79 123 59Q102 80 118 98ZM142 91 166 33 149 91Z"/>
+            <path d="M159 86Q223 92 278 70Q231 99 153 89ZM25 108Q39 79-4 58L0 62 17 82Z"/>
+        </g>
+        {tips.map(([x,y,s], i) => (
+            <g transform={`translate(${x} ${y}) rotate(${i * 137}) scale(${s})`} fill={`var(--leaf-${i%3})`}>
+                <use class="spring" href="#flower" />
+                <use class="autumn" href="#maple" />
+            </g>
+        ))}
+        <g class="falling" fill="var(--leaf-1)">
+            <g class="spring">
+                <use href="#petal" transform="translate(143 184) rotate(57) scale(.63)" />
+                <use href="#petal" transform="translate(253 140) rotate(112) scale(.75)" />
+                <use href="#petal" transform="translate(93 196) rotate(143) scale(.59)" />
+            </g>
+            <g class="autumn">
+                <use href="#maple" transform="translate(167 185) rotate(62) scale(.54)" />
+                <use href="#maple" transform="translate(256 140) rotate(213) scale(.45)" />
+            </g>
+        </g>
+    </svg>
+    <svg class="summer swallows" viewBox="0 0 230 90" fill="var(--shore)">
+        <path id="swallow" d="M0 0Q23 3 29 18Q41 9 60 13Q41 15 28 25Q17 7 0 0" />
+        <use href="#swallow" transform="translate(71 48) rotate(-15) scale(.67)" />
+        <use href="#swallow" transform="translate(153 28) rotate(-22) scale(.54)" />
+    </svg>
+    <svg class="summer sail" viewBox="0 0 100 98">
+        <path d="M10 68H91L75 78H28Z" fill="var(--ridge)" />
+        <path d="M54 0V64H10Q26 55 54 0" fill="var(--light)" />
+        <path d="M60 17Q66 36 87 64H60" fill="var(--planet-lit)" />
+        <path d="M16 84H78M32 90H61M6 84H11" fill="none" stroke="white" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+    {flakes.map(([x,y],i) => (
+        <svg class="winter flake" viewBox="0 0 24 24" style={`left:${x}%;top:${y}%;--lag:-${i*3}s`}>
+            <path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 17.5l19-11M3 10l4-1-1-4M18 19l-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/>
+        </svg>
+    ))}
+</div>
+
+<style>
+    .almanac, .almanac > svg { position: absolute; }
+    .almanac {
+        inset: 0;
+        --twig: color-mix(in oklab,var(--shore),var(--ridge) 28%);
+        --leaf-0: color-mix(in oklab,var(--aura-1),white 71%);
+        --leaf-1: color-mix(in oklab,var(--aura-1),white 28%);
+        --leaf-2: oklch(.78 .132 calc(var(--hue) + 63));
+    }
+    .branch, .spring, .autumn, .summer, .winter { display: none; }
+    .branch { overflow: visible; }
+    :global([data-season="spring"]) :is(.spring,.branch),
+    :global([data-season="autumn"]) :is(.autumn,.branch),
+    :global([data-season="summer"]) .summer,
+    :global([data-season="winter"]) .winter { display: block; }
+    .branch { width: min(27vw,51vh); left: -2%; top: 16%; }
+    :global([data-season="autumn"]) .branch {
+        --leaf-0: oklch(.79 .158 calc(var(--hue) + 19));
+        --leaf-1: oklch(.645 .18 calc(var(--hue) - 15));
+        --leaf-2: oklch(.715 .17 var(--hue));
+    }
+    .swallows { width: 12%; left: 16%; top: 31%; opacity: .72; }
+    .sail { width: min(4.1vw, 7vh); left: 32%; bottom: 10%; }
+    .flake {
+        width: clamp(10px, 1.2vw, 22px);
+        fill: none;
+        stroke: white;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        opacity: .8;
+    }
+    @media (max-aspect-ratio: 1/1) {
+        .branch { width: 34%; top: 12%; }
+        .swallows { width: 19%; left: 10%; top: 19%; }
+        .sail { width: 9%; bottom: 6%; }
+        .flake:nth-child(3n) { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .flake { animation: flutter 16s var(--lag) ease-in-out infinite alternate; }
+        .falling { animation: petals 12s ease-in-out infinite; }
+        .sail { animation: sail 23s ease-in-out infinite alternate; }
+        :global(html:is([data-win-blur="1"], .vt-active, [data-color-reveal])) .almanac :is(.sail,.flake,.falling) {
+            animation-play-state: paused;
+        }
+    }
+    @keyframes flutter { to { translate: 9px 26px; rotate: 40deg; opacity: .24; } }
+    @keyframes petals {
+        0% { opacity: 0; transform: translate(-20px,-45px); }
+        25%,60% { opacity: .95; }
+        100% { opacity: 0; transform: translate(19px,29px); }
+    }
+    @keyframes sail { to { translate: 12vw 0; } }
+</style>

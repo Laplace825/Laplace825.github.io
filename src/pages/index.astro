@@ -1,5 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
+import AppearanceControls from "@components/AppearanceControls.astro";
 import CeramicCover from "@components/CeramicCover.astro";
 import "@styles/welcome.css";
 import ImageWrapper from "@components/misc/ImageWrapper.astro";
@@ -11,13 +12,16 @@ import { profileConfig } from "@/config";
 
 <Layout title={i18n(I18nKey.welcomeInfo)}>
   <main class="welcome-container">
+    <CeramicCover panoramic />
+    <div class="welcome-controls">
+      <AppearanceControls welcome />
+    </div>
     <h1 class="welcome-title" data-vt="welcome-title">
       <span class="welcome-icon">🚀</span>
       {i18n(I18nKey.welcomeInfo)}
     </h1>
 
     <div class="profile-section" data-vt="profile-card">
-        <CeramicCover />
         <ImageWrapper src={profileConfig.avatar || ""} alt="Profile Image of the Author" class="profile-avatar" data-vt="profile-avatar"></ImageWrapper>
         <h2 class="profile-name" data-vt="profile-name">{profileConfig.name}</h2>
         <p class="profile-bio" data-vt="profile-bio">{profileConfig.bio}</p>
@@ -30,7 +34,11 @@ import { profileConfig } from "@/config";
         </div>
     </div>
 
-    <a href="/posts/" class="welcome-button" data-vt="welcome-btn">{i18n(I18nKey.goToBlog)}</a>
+    <a href="/posts/" class="welcome-button" data-vt="welcome-btn">{i18n(I18nKey.goToBlog)}
+        <svg class="welcome-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+    </a>
   </main>
 </Layout>
 

@@ -1,21 +1,26 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
+import { seasons, type Season } from "@utils/seasons";
 import {
 	getAppearance,
 	getDefaultHue,
 	getHue,
+	getSeason,
 	hueToIndex,
 	indexToHue,
 	setAppearance,
 	setHue,
+	setSeason,
 } from "@utils/setting-utils";
 import { onDestroy, type Snippet } from "svelte";
 import { siteConfig } from "@/config";
 import type { Appearance } from "@/types/config";
 
-const { children }: { children: Snippet } = $props();
-const defaultHue = getDefaultHue();
+const { children, welcome = false }: { children: Snippet; welcome?: boolean } = $props();
+let defaultHue = $state(getDefaultHue());
+let season = $state(getSeason());
+let automatic = $state(document.documentElement.dataset.seasonMode === "auto");
 const presets = [28, 65, 116, 173, 207, 245];
 
 let open = $state(false);
@@ -46,15 +51,30 @@ function selectAppearance(value: Appearance) {
 	cancelReveal();
 	appearance = value;
 	setAppearance(value);
+	defaultHue = getDefaultHue();
+	hue = getHue();
 }
 
 function selectHue(value: number, origin?: HTMLElement) {
-	cancelReveal();
-	const root = document.documentElement;
-	const apply = () => {
+	changePalette(origin, () => {
 		hue = value;
 		setHue(value);
-	};
+	});
+}
+
+function selectSeason(value: Season | "auto", origin: HTMLElement) {
+	changePalette(origin, () => {
+		setSeason(value);
+		season = getSeason();
+		automatic = value === "auto";
+		defaultHue = getDefaultHue();
+		hue = getHue();
+	});
+}
+
+function changePalette(origin: HTMLElement | undefined, apply: () => void) {
+	cancelReveal();
+	const root = document.documentElement;
 	// Keep dragging immediate. Only discrete Ceramic choices take a snapshot.
 	if (
 		!origin ||
@@ -67,7 +87,6 @@ function selectHue(value: number, origin?: HTMLElement) {
 		apply();
 		return;
 	}
-	if (hue === value) return;
 	const rect = origin.getBoundingClientRect();
 	const x = rect.left + rect.width / 2;
 	const y = rect.top + rect.height / 2;
@@ -112,6 +131,36 @@ function handleKey(event: KeyboardEvent) {
 
 <svelte:window onclick={closeOutside} onfocusin={closeOutside} onkeydown={handleKey} />
 
+{#snippet seasonOptions()}
+	<div class="season-picker" class:welcome-picker={welcome} role="group" aria-label={i18n(I18nKey.season)}>
+		{#each seasons as item}
+			<button type="button" data-choice={item} title={i18n(I18nKey[item])} aria-pressed={season === item}
+				onclick={event => selectSeason(item, event.currentTarget)}>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					{#if item === "spring"}
+						{#each [0, 72, 144, 216, 288] as angle}
+							<path transform={"rotate(" + angle + " 12 12)"} d="M12 12C3 5 10 0 12 3Q16 0 16 6Q16 9 12 12Z" />
+						{/each}
+						<circle cx="12" cy="12" r="2.2" />
+					{:else if item === "summer"}
+						<circle cx="12" cy="12" r="5" />
+						<path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+					{:else if item === "autumn"}
+						<path d="M4 15Q1 5 21 3Q20 23 8 19L5 17M2 22 16 9M10 14l.5-4M10 14l5-.25" />
+					{:else}
+						<path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 17.5l19-11M3 10l4-1-1-4M18 19l-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1" />
+					{/if}
+				</svg>
+				<span>{i18n(I18nKey[item])}</span>
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
+{#if welcome && appearance === "ceramic"}
+	{@render seasonOptions()}
+{/if}
+
 <div bind:this={settings}>
 	<button
 		bind:this={trigger}
@@ -152,6 +201,20 @@ function handleKey(event: KeyboardEvent) {
 			</button>
 		</div>
 
+		{#if appearance === "ceramic"}
+			<div class="color-heading">
+				<span class="setting-label">{i18n(I18nKey.season)}</span>
+				<button type="button" class="follow-season" role="switch" aria-checked={automatic}
+					onclick={event => selectSeason(automatic ? season : "auto", event.currentTarget)}>
+					{i18n(I18nKey.autoSeason)}
+					<span aria-hidden="true"></span>
+				</button>
+			</div>
+			{#if !welcome}
+				{@render seasonOptions()}
+			{/if}
+		{/if}
+
 		{#if !siteConfig.themeColor.fixed}
 			<div class="color-heading">
 				<label for="colorSlider" class="setting-label">{i18n(I18nKey.themeColor)}</label>
@@ -182,6 +245,129 @@ function handleKey(event: KeyboardEvent) {
 </div>
 
 <style>
+	.season-picker {
+		display: flex;
+		align-items: center;
+		margin-top: .65rem;
+		background: var(--c-well);
+		border-radius: 2rem;
+		padding: .25rem;
+		gap: .125rem;
+	}
+	.season-picker button {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+		min-height: 2.4rem;
+		justify-content: center;
+		padding: 0 .55rem;
+		gap: .3rem;
+		border-radius: 2rem;
+		color: var(--c-ink-2);
+		font-size: .875rem;
+		font-weight: 600;
+	}
+	.season-picker [data-choice="spring"] { --petal: #a569c6; }
+	.season-picker [data-choice="summer"] { --petal: #169d88; }
+	.season-picker [data-choice="autumn"] { --petal: #da7029; }
+	.season-picker [data-choice="winter"] { --petal: #438ddb; }
+	.season-picker button:is(:hover, :focus-visible) { color: var(--c-ink-1); }
+	.season-picker button[aria-pressed="true"] {
+		background: var(--c-surface);
+		color: var(--c-ink-1);
+		box-shadow: var(--c-shadow-island);
+	}
+	.season-picker button svg {
+		width: 1.25rem;
+		height: 1.25rem;
+		flex-shrink: 0;
+		color: var(--petal);
+		/* Animating fill from a currentColor mix to currentColor can crash
+		   Chromium on hover. Keep the pigment fixed and pulse its opacity. */
+		fill: currentColor;
+		fill-opacity: .2;
+	}
+	:global(html.dark) .season-picker button svg {
+		color: color-mix(in oklab, var(--petal), white 33%);
+	}
+	.welcome-picker {
+		position: absolute;
+		left: 0;
+		top: 0;
+		margin: 0;
+		background: color-mix(in oklab, var(--c-surface) 78%, transparent);
+		box-shadow: var(--c-shadow-e1);
+	}
+	.welcome-picker button {
+		min-width: 4.35rem;
+		min-height: 2.5rem;
+	}
+	.welcome-picker button[aria-pressed="true"] {
+		background: color-mix(in oklab, var(--c-surface), var(--petal) 17%);
+	}
+	.follow-season {
+		display: flex;
+		align-items: center;
+		font-size: .8125rem;
+		color: var(--c-ink-2);
+		gap: .4rem;
+		padding-block: .25rem;
+	}
+	.follow-season span {
+		width: 2rem;
+		border-radius: 2rem;
+		background: var(--c-ink-2);
+		padding: 3px;
+		display: flex;
+	}
+	.follow-season span::after {
+		content: "";
+		width: .75rem;
+		height: .75rem;
+		border-radius: 50%;
+		background: var(--c-surface);
+	}
+	.follow-season[aria-checked="true"] span { background: var(--primary); }
+	.follow-season[aria-checked="true"] span::after { transform: translateX(calc(1.25rem - 6px)); }
+	@media (prefers-reduced-motion: no-preference) {
+		.follow-season span::after { transition: transform 300ms var(--m-spring-fast); }
+		.season-picker svg { overflow: visible; }
+		.season-picker button:is(:hover,:focus-visible) {
+			&[data-choice="spring"] svg path,
+			&[data-choice="summer"] svg path {
+				transform-origin: 12px 12px;
+				animation: bloom 530ms ease-out;
+			}
+			&[data-choice="summer"] svg circle { animation: sunshine 530ms ease-out; }
+			&[data-choice="autumn"] svg { animation: leaf 620ms ease-in-out; }
+			&[data-choice="winter"] svg { animation: snowfall 690ms ease-in-out; }
+		}
+		@keyframes bloom { 22% { scale: .68; } 58% { scale: 1.2; } }
+		@keyframes sunshine { 40% { fill-opacity: 1; } }
+		@keyframes leaf {
+			35% { transform: translate(1px,-3px) rotate(14deg); }
+			72% { transform: translate(-2px,1px) rotate(-8deg); }
+		}
+		@keyframes snowfall {
+			42% { transform: translate(2px,6px); opacity: 0; }
+			44% { transform: translate(-2px,-6px); opacity: 0; }
+		}
+	}
+	@media (max-width: 560px) {
+		.welcome-picker button { min-width: 3.25rem; padding-inline: .4rem; }
+	}
+	@media (max-width: 355px) {
+		.welcome-picker button { min-width: 2.5rem; }
+		.welcome-picker svg { display: none; }
+	}
+	:global(html[lang^="en"]) .season-picker button { padding-inline: .25rem; font-size: .78rem; }
+	:global(html[lang^="en"]) .season-picker:not(.welcome-picker) svg { display: none; }
+	@media (max-width: 560px) {
+		:global(html[lang^="en"]) .welcome-picker span { position: absolute; clip-path: inset(50%); }
+		:global(html[lang^="en"]) .welcome-picker svg { display: block; }
+	}
+
 	#display-setting {
 		width: min(21rem, 100vw - 2rem);
 		padding: 1.25rem;

@@ -1,36 +1,238 @@
-<!-- A static echo of the Glass scene. The landscape inherits the reader's hue. -->
-<svg class="ceramic-cover" aria-hidden="true" viewBox="0 0 320 134" preserveAspectRatio="xMidYMid slice">
-    <path fill="var(--c-sky)" d="M0 0h320v134H0z" />
-    <g fill="var(--c-starlight)">
-        <circle cx="40" cy="36" r="1.5" />
-        <circle cx="79" cy="63" r="1" />
-        <circle cx="130" cy="25" r="1" />
-        <circle cx="169" cy="48" r="2" />
-        <circle cx="260" cy="15" r="1" />
-        <circle cx="294" cy="47" r="1.5" />
-        <path d="M96 16q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9m89 4q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6M50 51q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" />
-        <g transform="translate(236 48) rotate(-20)">
-            <circle r="25" fill="var(--c-planet)" />
-            <circle cx="8" cy="-10" r="4" opacity=".4" />
-            <circle cx="15" cy="-4" r="1.6" opacity=".48" />
-            <path d="M24 -6C61 -5 57 7 0 7S-61 -5-24 -6" fill="none" stroke="var(--c-starlight)" stroke-width="3" />
+---
+import CeramicSeasonDetails from "./CeramicSeasonDetails.astro";
+
+interface Props { panoramic?: boolean }
+const { panoramic = false } = Astro.props;
+
+// The welcome illustration and its small portrait crop share a horizon.
+// Bake fine details into paths once, without a canvas render loop.
+const count = panoramic ? 124 : 24;
+const stars = Array.from({ length: count }, (_, i) => {
+	const x = (i * 373 + (i * i * 19) % 109) % 1430;
+	const y = (i * 269 + 61) % 470;
+	const r = .75 + (i % 4) * .5;
+	return `M${x} ${y}a${r} ${r} 0 1 1 -.1 0Z`;
+}).join("");
+const layers = panoramic ? 28 : 8;
+const fringes = Array.from({ length: layers }, (_, i) => {
+	const t = (i / layers) ** 1.6;
+	const y = (base: number, rise: number) => Math.round(base - rise * t);
+	return `M-60 ${y(390, 385)}C300 ${y(492, 150)} 224 ${y(38, 175)} 577 ${y(121, 250)}S898 ${y(424, 392)} 1160 ${y(226, 415)}S1429 ${y(200, 211)} 1500 ${y(279, 180)}`;
+});
+const glints = Array.from({length: panoramic ? 60 : 12}, (_, i) => {
+	const y = (i * 47 + i * i * 11) % 162;
+	const x = 30 + (i * 421 + i * i * 173) % 1300;
+	return `M${x} ${718 + y}h${4 + (i * 23) % 47}`;
+}).join("");
+---
+<div class:list={["ceramic-cover", { panoramic }]} aria-hidden="true">
+    <svg class="sky" viewBox="0 0 1440 880" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="boreal-silk" x1="0" x2="1" y1="0" y2=".14">
+                <stop stop-color="var(--aura-2)" />
+                <stop offset=".22" stop-color="var(--aura-1)" />
+                <stop offset=".48" stop-color="var(--aura-3)" stop-opacity=".24" />
+                <stop offset=".7" stop-color="var(--aura-2)" />
+                <stop offset=".89" stop-color="var(--aura-1)" />
+                <stop offset="1" stop-color="var(--aura-3)" />
+            </linearGradient>
+            <pattern id="boreal-rays" width="53" height="8" patternUnits="userSpaceOnUse" patternTransform="skewX(-9)">
+                <path stroke="white" stroke-width="4" d="M2 0v8M21 0v8M46 0v8" opacity=".25"/>
+                <path stroke="white" stroke-width="1.5" d="M7 0v8M12 0v8M19 0v8M32 0v8M35 0v8M41 0v8M50 0v8" opacity=".53"/>
+            </pattern>
+            <mask id="boreal-mask" maskUnits="userSpaceOnUse" x="-60" width="1560" height="550" y="0">
+                {fringes.map(d => (
+                    <path d={d + "V-250H-60Z"} fill="white" opacity={1 / (layers + 1)} />
+                ))}
+            </mask>
+            <path id="spark" d="M0-10Q.8-.8 8 0Q.8.8 0 10Q-.8.8-8 0Q-.8-.8 0-10"/>
+        </defs>
+        <g class="curtain">
+            <g mask="url(#boreal-mask)">
+                <rect x="-60" width="1560" height="550" fill="url(#boreal-silk)" />
+                {panoramic && <rect x="-60" width="1560" height="550" fill="url(#boreal-rays)" opacity=".38"/>}
+            </g>
+            <g fill="none" stroke="url(#boreal-silk)">
+                {fringes.slice(0, panoramic ? 14 : 4).map((d, i) => (
+                    <path d={d} opacity={.64 * (1 - i / 14) ** 2} stroke-width={i === 0 ? 6 : 1.5} />
+                ))}
+            </g>
+            <path fill="none" stroke="white" stroke-opacity=".58" stroke-width="1.3" d={fringes[0]} />
         </g>
-    </g>
-    <path fill="var(--c-cover-b)" d="M0 75C54 39 115 108 185 95S279 49 320 66V134H0Z" />
-    <path fill="var(--c-cover-c)" d="M0 103C60 114 86 62 142 73S256 131 320 80V134H0Z" />
-    <path fill="var(--c-cover-a)" d="M0 91C58 70 111 128 183 111S264 76 320 103V134H0Z" />
-</svg>
+        <g class="stars" fill="white">
+            <path d={stars} opacity=".65" />
+            {[[94,169],[271,302],[398,117],[492,397],[831,89],[932,259],[1268,133],[1327,377],[108,450]].map(([x,y]) => (
+                <use href="#spark" x={x} y={y} />
+            ))}
+        </g>
+        {panoramic && <g class="streaks" fill="none" stroke="white" stroke-linecap="round">
+            <path d="M184 197l102-57M966 156l63-42M1224 463l113-67" stroke-opacity=".5" />
+            <path d="M184 197l20-11M966 156l15-10M1224 463l23-14" stroke-width="2"/>
+        </g>}
+    </svg>
+    <svg class="planet" viewBox="0 0 360 250">
+        <defs>
+            <radialGradient id="boreal-orb" cx=".3" cy=".18" r=".86">
+                <stop stop-color="var(--light)" />
+                <stop offset=".48" stop-color="var(--planet-lit)" />
+                <stop offset="1" stop-color="var(--planet-shade)" />
+            </radialGradient>
+            <linearGradient id="boreal-ring" y1="0" y2=".75" x1="0" x2="1">
+                <stop stop-color="var(--aura-2)" />
+                <stop offset=".38" stop-color="white"/>
+                <stop offset=".68" stop-color="var(--light)" />
+                <stop offset="1" stop-color="white"/>
+            </linearGradient>
+            <clipPath id="boreal-disk"><circle r="78" /></clipPath>
+        </defs>
+        <g transform="translate(180 125) rotate(-23)">
+            <g fill="none" stroke="url(#boreal-ring)">
+                <ellipse rx="164" ry="35" opacity=".83" stroke-width="1.8" />
+                <ellipse rx="142" ry="29" stroke-width="9" />
+                <ellipse rx="129" ry="25" stroke-width="2" />
+            </g>
+            <circle r="78" fill="url(#boreal-orb)" />
+            <g clip-path="url(#boreal-disk)" fill="none">
+                <path d="M-90 13Q-25 63 88 32" stroke="var(--planet-shade)" stroke-opacity=".44" stroke-width="9" />
+                <path d="M-85 -32Q-10 -12 80 -28M-50 53Q-10 64 53 53" stroke="var(--light)" stroke-width="4" opacity=".22"/>
+                <path d="M-52 -42Q-41 -57-23 -60" stroke="white" stroke-linecap="round" stroke-opacity=".65" stroke-width="6" />
+            </g>
+            <g fill="none" stroke="url(#boreal-ring)">
+                <path d="M-164 0a164 35 0 0 0 328 0" opacity=".83" stroke-width="1.8"/>
+                <path d="M-142 0a142 29 0 0 0 284 0" stroke-width="9" />
+                <path d="M-129 0a129 25 0 0 0 258 0" stroke-width="2" />
+            </g>
+            <circle cx="-118" cy="24" r="8" fill="var(--light)" />
+        </g>
+        <circle cx="292" cy="146" r="10" fill="url(#boreal-orb)" />
+        <circle cx="65" cy="72" r="4" fill="white"/>
+    </svg>
+    <svg class="land" viewBox="0 0 1440 880" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="boreal-range" x2="0" y2="1">
+                <stop stop-color="var(--ridge)" />
+                <stop offset="1" stop-color="var(--sky-horizon)" />
+            </linearGradient>
+            <linearGradient id="boreal-water" x2="0" y2="1">
+                <stop stop-color="var(--sky-horizon)" />
+                <stop offset=".56" stop-color="var(--sky-mid)" />
+                <stop offset="1" stop-color="var(--sky-zenith)" />
+            </linearGradient>
+            <linearGradient id="boreal-reflection">
+                <stop stop-color="var(--aura-2)" />
+                <stop offset=".45" stop-color="var(--aura-3)" />
+                <stop offset=".76" stop-color="var(--light)" />
+                <stop offset="1" stop-color="var(--aura-1)" />
+            </linearGradient>
+            <path id="fir" d="M0 0 -7 22 -3 20 -11 36 -6 34 -15 51 -8 49 -19 67 -2 65 -2 73 2 73 2 65 19 67 8 49 15 51 6 34 11 36 3 20 7 22Z" />
+        </defs>
+        <path fill="url(#boreal-range)" opacity=".5" d="M0 505 106 456 136 469 214 419 276 475 304 468 405 566 449 555 580 620 662 593 812 637 890 590 936 603 1080 502 1117 525 1188 471 1282 536 1440 410V725H0Z" />
+        <path fill="url(#boreal-range)" d="M0 451 60 489 95 478 142 523 218 557 295 503 352 554 383 549 459 617 570 658 701 711 937 614 1000 547 1023 554 1060 529 1107 547 1213 433 1247 454 1289 417 1392 469 1440 447V727H0Z" />
+        <path class="snow" fill="var(--light)" d="M105 457 136 469 214 419 276 475 248 464 237 472 198 440 161 479 163 461 134 482Z M247 537 295 503 352 554 308 532 293 515 285 535 278 526Z M1107 547 1213 433 1247 454 1289 417 1392 469 1311 446 1330 466 1287 436 1253 478 1210 452 1188 486 1188 467Z" />
+        <path fill="var(--ridge)" opacity=".55" d="M0 514Q110 500 246 578T510 680L656 728H0ZM1440 502Q1332 529 1230 587T1020 658L777 736H1440Z"/>
+        <path fill="var(--ridge)" opacity=".68" d="M0 561Q237 640 330 643T609 735H0ZM1440 545Q1337 602 1152 669T826 734H1440Z"/>
+        <path fill="url(#boreal-water)" d="M0 709H1440V880H0Z" />
+        <path fill="url(#boreal-reflection)" opacity=".44" d="M0 710H1440V880H0Z" />
+        <g class="ripples" fill="none" stroke-linecap="round">
+            <path d={glints} stroke="var(--light)" opacity=".56" stroke-width="1.85" />
+            <path d="M1026 718h139m-159 7h87m-20 7h65m-136 12h131m-96 12h44m10 7h30m-146 20h92m12 29h54" stroke="white" opacity=".72" stroke-width="3" />
+        </g>
+        <path fill="var(--ridge)" opacity=".21" d="M0 709H564L437 749 292 774 156 861H0ZM889 709H1440V843L1241 812 1143 807 1116 786 1056 790Z"/>
+        <path fill="var(--ridge)" d="M0 599Q145 668 245 675T510 715L384 721 459 730 0 751ZM1440 570Q1335 627 1271 638T936 716L1304 735 1122 745 1440 757Z"/>
+        <g fill="var(--shore)">
+            <path d="M0 655Q152 704 227 729T390 766L300 770 345 778 0 793ZM1440 673Q1400 706 1323 720T1184 764L1440 783Z"/>
+            {panoramic && Array.from({length: 36}, (_, i) => {
+                const k = i % 18;
+                const scale = (.32 + (i * 31 + i*i*3) % 23 / 19) * (1 - k / 23);
+                const x = k * 13 + (i * i * 7 % 11);
+                return <use href="#fir" transform={`translate(${i < 18 ? x : 1440-x} ${(i < 18 ? 665 + k * 4 : 692 + k * 4) - 64*scale}) scale(${scale})`} />;
+            })}
+        </g>
+    </svg>
+    {panoramic && <CeramicSeasonDetails />}
+</div>
 
 <style>
-    .ceramic-cover {
-        display: none;
-    }
-
+    .ceramic-cover { display: none; }
     :global(html[data-appearance="ceramic"]) .ceramic-cover {
         display: block;
+        position: relative;
+        isolation: isolate;
+        pointer-events: none;
+        overflow: hidden;
         width: 100%;
-        height: auto;
+        aspect-ratio: 2.22;
         max-height: 11rem;
         border-radius: 1rem;
+        background:
+            radial-gradient(ellipse 33% 40% at 75% var(--halo-y), color-mix(in oklab, var(--planet-lit) 42%,transparent), transparent),
+            radial-gradient(ellipse 42% 55% at 16% 50%, color-mix(in oklab,var(--aura-1) 53%, transparent),transparent),
+            linear-gradient(var(--sky-zenith),var(--sky-mid) 46%,var(--sky-horizon) 81%);
     }
+    :global(html[data-appearance="ceramic"]) .panoramic {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        height: 100%;
+        aspect-ratio: auto;
+        max-height: none;
+        border-radius: 0;
+    }
+    .ceramic-cover > svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+    .ceramic-cover .planet {
+        inset: 32% auto auto 76%;
+        width: 41%;
+        height: auto;
+        transform: translate(-50%, -50%);
+    }
+    .panoramic .planet {
+        width: min(26vw,44vh);
+        inset: 29% auto auto 76%;
+        filter: drop-shadow(0 0 28px color-mix(in oklab, var(--planet-lit) 48%, transparent));
+    }
+    .curtain { opacity: var(--aurora-strength); }
+    .panoramic .sky { overflow: visible; }
+    :global(html.dark) .panoramic .curtain { mix-blend-mode: screen; }
+    .snow { opacity: 0; }
+    :global(html[data-season="summer"]) .curtain { transform-origin: 50% 20%; }
+    :global(html[data-season="autumn"]) .planet { top: 38%; }
+    :global(html[data-season="spring"]) .planet { rotate: 5deg; transform-origin: 0 0; }
+    :global(html[data-season="winter"]) .snow { fill: color-mix(in oklab, var(--sky-mid) 23%, white); }
+    :global(html[data-season="winter"]) .snow { opacity: .87; }
+    :global(html[data-season="autumn"]) .snow { opacity: .38; }
+    .ceramic-cover:not(.panoramic) .land { height: 105%; top: -5%; }
+    .panoramic::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 31% 48% at 50% 51%,var(--sky-mid), transparent);
+        opacity: .62;
+    }
+    @media (max-aspect-ratio: 1/1) {
+        :global(html[data-season="autumn"]) .panoramic .planet { top: 24%; }
+        .panoramic .sky { width: 135%; left: -20%; height: 65%; }
+        .panoramic .planet { inset: 22% auto auto 82%; width: 33%; }
+        .panoramic .land { height: 72%; top: 28%; }
+    }
+    @media (max-aspect-ratio: 2/3) {
+        .panoramic .land { height: 58%; top: 42%; }
+        .panoramic .sky { height: 60%; }
+        .panoramic .planet { top: 20%; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .panoramic .curtain { animation: veil 19s ease-in-out infinite alternate; }
+        .panoramic .planet { animation: drift 10s ease-in-out infinite alternate; }
+        .panoramic .ripples { animation: shimmer 7s ease-in-out infinite alternate; }
+        .panoramic .stars { animation: pulse 6s ease-in-out infinite alternate; }
+        :global(html:is([data-win-blur="1"], .vt-active, [data-color-reveal])) .panoramic :is(.curtain, .ripples, .stars, .planet) {
+            animation-play-state: paused;
+        }
+    }
+    @keyframes veil {
+        from { transform: translate(-1.4%, -2%) scaleY(.96); }
+        to { transform: translate(1.4%, 0) scaleY(1.1); }
+    }
+    @keyframes drift { to { translate: 0 -4%; } }
+    @keyframes shimmer { to { transform: translateX(-12px); opacity: .54; } }
+    @keyframes pulse { to { opacity: .62; } }
 </style>

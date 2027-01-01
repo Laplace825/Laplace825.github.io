@@ -27,6 +27,12 @@ export const en: Translation = {
 	[Key.appearance]: "Appearance",
 	[Key.themeColor]: "Theme Color",
 	[Key.resetColor]: "Reset theme color",
+	[Key.season]: "Seasonal aurora",
+	[Key.autoSeason]: "Follow the seasons",
+	[Key.spring]: "Spring",
+	[Key.summer]: "Summer",
+	[Key.autumn]: "Autumn",
+	[Key.winter]: "Winter",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",
